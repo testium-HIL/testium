@@ -202,6 +202,7 @@ class TestSet:
 
             tm.cleanup_instances("console")
             tm.cleanup_instances("plot")
+            tm.cleanup_instances("scpi")
 
         if a_test_is_skipped or a_test_is_disabled:
             tm.print_warn("A test has been skipped or disabled in this test run.")

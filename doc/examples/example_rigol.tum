@@ -1,0 +1,55 @@
+main:
+    name: Example of scpi item usage with a Rigol MSO2202A
+    version: 0.1
+    steps:
+
+        - let:
+            name: Oscilloscope address
+            values:
+                - scope_addr: "TCPIP::192.168.70.70::INSTR"
+
+        - scpi:
+            name: Connection
+            instrument: scope
+            steps:
+                - open: $(scope_addr)
+                - identify:
+                    name: model
+                    process_result: "<| $(result)['model'] == 'MSO2202A' |>"
+
+        - scpi:
+            name: Settings
+            instrument: scope
+            steps:
+                - query: {name: channel 1 displayed, cmd: ":CHAN1:DISP?", expected_result: 1}
+                - query: {name: vertical scale, cmd: ":CHAN1:SCAL?", store_result: scope_vscale}
+                - query: {name: time base, cmd: ":TIM:SCAL?", store_result: scope_tscale}
+                - query: {name: acquisition type, cmd: ":ACQ:TYPE?", expected_result: NORM}
+
+        - scpi:
+            name: Stop the acquisition
+            instrument: scope
+            steps:
+                - write: ":STOP"
+                - query: {name: wait for stop, cmd: ":TRIG:STAT?", until: STOP, timeout: 5}
+
+        - scpi:
+            name: Measurement
+            instrument: scope
+            steps:
+                - query: {name: peak to peak voltage, cmd: ":MEAS:VPP? CHAN1", store_result: scope_vpp}
+
+        - check:
+            name: Valid measurement
+            doc: 9.9e37 is the answer of the oscilloscope to an invalid measurement.
+            values:
+                - <| $(scope_vpp) < 9e37 |>
+
+        - scpi:
+            name: Restart the acquisition
+            execute_on_stop: True
+            instrument: scope
+            steps:
+                - write: ":RUN"
+                - errors:
+                - close:

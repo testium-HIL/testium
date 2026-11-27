@@ -1,0 +1,2 @@
+scpi_port: 48231
+scpi_addr: "TCPIP::127.0.0.1::$(scpi_port)::SOCKET"

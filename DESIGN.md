@@ -156,6 +156,7 @@ application name.
 | `src/testium/interpreter/test_set.py` | Test tree builder/executor |
 | `src/testium/interpreter/test_items/test_item_container.py` | Base class for container items |
 | `src/testium/interpreter/test_items/test_item_parallel.py` | `parallel` and `parallel_branch` items |
+| `src/testium/interpreter/test_items/test_item_scpi.py` | `scpi` item |
 | `src/testium/interpreter/utils/globdict.py` | Global variable dict |
 | `src/testium/interpreter/utils/termlog.py` | Terminal color output |
 | `src/testium/runtime/stdout_redirect.py` | `StdioRedirect` singleton (`stdio_redir`) |
@@ -231,6 +232,18 @@ Unlike `unittest` (which runs in-process), pytest runs in a **subprocess on the 
 - pytest is invoked with `--capture=no` (so plugin sentinels + test prints reach our pipe), `-o addopts=` (neutralise user addopts — xdist/cov would break the per-test hook parsing), `-p no:cacheprovider`. `stop_on_failure` → `-x`; disabled children → NORUN without running.
 - Params: `test_file` (required), `test_method` (optional list of function names, matched against the node-id function segment with the parametrisation suffix stripped). Registered as `cst.TYPE_PYTEST` / `TYPE_PYTEST_STEP`, loaded via the same self-loading branch as `unittest` in `test_set.load_test_recursively`.
 - `load()` raises on a collection problem (pytest not installed → a dedicated "pip install pytest" message; bad file / unknown `test_method`). That raise is handled by the **Graceful item load** path below — a warning at load and a clean FAIL at run, never a crash.
+
+### `scpi` item
+`src/testium/interpreter/test_items/test_item_scpi.py`: sends SCPI commands to an instrument through PyVISA, in the main process like `console` and `json_rpc`.
+
+- One connection path: the VISA address given to `open` selects the transport (VXI-11, TCP socket, USB-TMC, serial, GPIB). The backend is the one PyVISA picks: a vendor VISA library if installed, `pyvisa-py` otherwise.
+- `ScpiInstrument` holds one open resource. Instances live in the `scpi_instances` global, keyed by the item `instrument` name, and are closed by `tm.cleanup_instances("scpi")` at the end of the run, like consoles and plots.
+- Seven actions (`ACTIONS`): `open`, `close`, `write`, `query`, `reset` (`*RST`, `*CLS`, `*OPC?`), `identify` (`*IDN?` as a dictionary), `errors` (`SYST:ERR?` until empty, FAIL on any error). `open`, `write` and `query` accept a scalar body (`BODY_PARAM`).
+- `convert()` types a `query` answer: int, float, list (commas outside double quotes), else text. `identify` does not use it: serial and firmware stay text.
+- `query` with `until` repeats the query every `period` until the typed answer equals `until`. Stop is honoured between two queries; one read blocks at most for its timeout.
+- `pyvisa` is imported at the first `open`. PyInstaller: `pyvisa`, `pyvisa_py` and `usb` are named in `hiddenimports` (backend loaded by name).
+- Validation: `test/validation/items/scpi/` runs against `scpi_fake_server.py` (stdlib TCP server) through a `TCPIP::...::SOCKET` address, so `pyvisa-py` is exercised without hardware.
+- Not covered: binary blocks, automatic error check after each action.
 
 ### Graceful item load
 A self-loading item whose `load()` fails (a `unittest` test file importing a missing module, `pytest` not installed on the host, …) must not abort the **whole** test load. `TestSet._load_item()` wraps the `load()` call: on any exception it emits `tm.print_warn(...)` and stores the reason in `item._load_error` instead of propagating. The `@test_run` wrapper (`test_item.py`) turns a non-None `_load_error` into a clean run-time `FAILURE` (the message is printed once by `write_footer`), so the rest of the campaign still loads and runs. Scoped to the self-loading, module-loading items (`unittest`, `pytest`); structural action loading (`console`/`plot`/`json_rpc`) stays fail-fast at load.

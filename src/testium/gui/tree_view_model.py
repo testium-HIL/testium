@@ -35,6 +35,8 @@ ITEM_CONFIG = {
     "Run tum":              {"icon": "run.png"},
     "JSON-RPC":             {"icon": "json.png",           "unfoldable": False},
     "JSON-RPC action":      {"icon": "json.png"},
+    "SCPI":                 {"icon": "scpi.png",           "unfoldable": False},
+    "SCPI action":          {"icon": "scpi.png"},
     "Parallel":             {"icon": "parallel.png",        "expanded": True},
     "Parallel branch":      {"icon": "parallel_branch.png", "expanded": True},
 }

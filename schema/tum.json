@@ -2164,6 +2164,531 @@
         "timeout"
       ]
     },
+    "scpi_open": {
+      "description": "open",
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "VISA address of the instrument, e.g. 'TCPIP::192.168.1.20::INSTR', 'USB0::0x1AB1::0x04B0::DS2A1234::INSTR' or 'ASRL/dev/ttyUSB0::INSTR'."
+        },
+        {
+          "type": "object",
+          "description": "open",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "Display name shown in the GUI tree and reports."
+            },
+            "doc": {
+              "description": "Free-form documentation; surfaced in tooltips."
+            },
+            "skipped": {
+              "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+            },
+            "key": {
+              "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+            },
+            "stop_on_failure": {
+              "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+            },
+            "execute_on_stop": {
+              "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+            },
+            "process_result": {
+              "description": "<| |> expression containing $(result), applied to the test result."
+            },
+            "store_result": {
+              "description": "Global-dict key in which to store the test result."
+            },
+            "expected_result": {
+              "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+            },
+            "no_fail": {
+              "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+            },
+            "report": {
+              "description": "Per-step reporting override."
+            },
+            "condition": {
+              "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+            },
+            "steps": {
+              "description": "Children (for container items).",
+              "type": "array"
+            },
+            "seq_filename": {
+              "description": "(internal) source .tum file of this step; injected by the loader."
+            },
+            "resource": {
+              "description": "VISA address of the instrument, e.g. 'TCPIP::192.168.1.20::INSTR', 'USB0::0x1AB1::0x04B0::DS2A1234::INSTR' or 'ASRL/dev/ttyUSB0::INSTR'."
+            },
+            "baudrate": {
+              "description": "Baud rate of a serial (ASRL) resource."
+            },
+            "newline": {
+              "description": "Line ending appended to the commands: 'lf' (default), 'crlf' or 'cr'.",
+              "default": "lf"
+            }
+          },
+          "required": [
+            "resource"
+          ]
+        }
+      ]
+    },
+    "scpi_close": {
+      "type": "object",
+      "description": "close",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "description": "Children (for container items).",
+          "type": "array"
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        }
+      }
+    },
+    "scpi_write": {
+      "description": "write",
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "SCPI command to send."
+        },
+        {
+          "type": "object",
+          "description": "write",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "Display name shown in the GUI tree and reports."
+            },
+            "doc": {
+              "description": "Free-form documentation; surfaced in tooltips."
+            },
+            "skipped": {
+              "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+            },
+            "key": {
+              "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+            },
+            "stop_on_failure": {
+              "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+            },
+            "execute_on_stop": {
+              "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+            },
+            "process_result": {
+              "description": "<| |> expression containing $(result), applied to the test result."
+            },
+            "store_result": {
+              "description": "Global-dict key in which to store the test result."
+            },
+            "expected_result": {
+              "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+            },
+            "no_fail": {
+              "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+            },
+            "report": {
+              "description": "Per-step reporting override."
+            },
+            "condition": {
+              "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+            },
+            "steps": {
+              "description": "Children (for container items).",
+              "type": "array"
+            },
+            "seq_filename": {
+              "description": "(internal) source .tum file of this step; injected by the loader."
+            },
+            "cmd": {
+              "description": "SCPI command to send."
+            }
+          },
+          "required": [
+            "cmd"
+          ]
+        }
+      ]
+    },
+    "scpi_query": {
+      "description": "query",
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "description": "SCPI query to send."
+        },
+        {
+          "type": "object",
+          "description": "query",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "Display name shown in the GUI tree and reports."
+            },
+            "doc": {
+              "description": "Free-form documentation; surfaced in tooltips."
+            },
+            "skipped": {
+              "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+            },
+            "key": {
+              "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+            },
+            "stop_on_failure": {
+              "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+            },
+            "execute_on_stop": {
+              "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+            },
+            "process_result": {
+              "description": "<| |> expression containing $(result), applied to the test result."
+            },
+            "store_result": {
+              "description": "Global-dict key in which to store the test result."
+            },
+            "expected_result": {
+              "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+            },
+            "no_fail": {
+              "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+            },
+            "report": {
+              "description": "Per-step reporting override."
+            },
+            "condition": {
+              "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+            },
+            "steps": {
+              "description": "Children (for container items).",
+              "type": "array"
+            },
+            "seq_filename": {
+              "description": "(internal) source .tum file of this step; injected by the loader."
+            },
+            "cmd": {
+              "description": "SCPI query to send."
+            },
+            "timeout": {
+              "description": "Seconds to wait for the answer, or for the 'until' value. Default: the item timeout."
+            },
+            "until": {
+              "description": "If set, the query is repeated until the answer equals this value."
+            },
+            "period": {
+              "description": "Seconds between two queries when 'until' is set.",
+              "default": 0.2
+            }
+          },
+          "required": [
+            "cmd"
+          ]
+        }
+      ]
+    },
+    "scpi_reset": {
+      "type": "object",
+      "description": "reset",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "description": "Children (for container items).",
+          "type": "array"
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "timeout": {
+          "description": "Seconds to wait for the end of the reset. Default: the item timeout."
+        }
+      }
+    },
+    "scpi_identify": {
+      "type": "object",
+      "description": "identify",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "description": "Children (for container items).",
+          "type": "array"
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "timeout": {
+          "description": "Seconds to wait for the answer. Default: the item timeout."
+        }
+      }
+    },
+    "scpi_errors": {
+      "type": "object",
+      "description": "errors",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "description": "Children (for container items).",
+          "type": "array"
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "timeout": {
+          "description": "Seconds to wait for each answer. Default: the item timeout."
+        }
+      }
+    },
+    "scpi": {
+      "type": "object",
+      "description": "SCPI",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "open": {
+                "$ref": "#/$defs/scpi_open"
+              },
+              "close": {
+                "$ref": "#/$defs/scpi_close"
+              },
+              "write": {
+                "$ref": "#/$defs/scpi_write"
+              },
+              "query": {
+                "$ref": "#/$defs/scpi_query"
+              },
+              "reset": {
+                "$ref": "#/$defs/scpi_reset"
+              },
+              "identify": {
+                "$ref": "#/$defs/scpi_identify"
+              },
+              "errors": {
+                "$ref": "#/$defs/scpi_errors"
+              }
+            }
+          }
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "instrument": {
+          "description": "Identifier of the instrument, shared by every scpi item using the same connection."
+        },
+        "timeout": {
+          "description": "Default seconds to wait for an answer.",
+          "default": 2
+        },
+        "mute": {
+          "description": "If true, the exchanged commands are not logged.",
+          "default": false
+        }
+      },
+      "required": [
+        "instrument"
+      ]
+    },
     "parallel": {
       "type": "object",
       "description": "Parallel",
@@ -2357,6 +2882,9 @@
         },
         "json_rpc": {
           "$ref": "#/$defs/json_rpc"
+        },
+        "scpi": {
+          "$ref": "#/$defs/scpi"
         },
         "parallel": {
           "$ref": "#/$defs/parallel"

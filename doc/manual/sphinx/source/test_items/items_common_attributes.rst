@@ -107,6 +107,7 @@ The main test items returning a value are:
 
 * :ref:`console<sec_console_test_item>` test item,
 * :ref:`jsonrpc<sec_jsonrpc_test_item>` test item,
+* :ref:`scpi<sec_scpi_test_item>` test item,
 * :ref:`dialog references<sec_dialog_references_test_item>` test item,
 * :ref:`dialog value<sec_dialog_value_test_item>` test item.
 

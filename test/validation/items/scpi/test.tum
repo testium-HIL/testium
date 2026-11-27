@@ -1,0 +1,172 @@
+- console:
+    name: Start the fake SCPI instrument
+    console_name: scpi_srv
+    key: $(test)_PASS
+    steps:
+        - open:
+            protocol: terminal
+        - writeln: '"$(python_bin)" {{include_directory}}/scpi_fake_server.py $(scpi_port)'
+        - read_until: {expected: ready, timeout: 10}
+
+- scpi:
+    name: Action before open (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - query: "*IDN?"
+
+- scpi:
+    name: Open on an invalid address (explicit failure)
+    key: $(test)_FAIL
+    instrument: nowhere
+    steps:
+        - open: "NOT::A::VISA::ADDRESS"
+
+- scpi:
+    name: Close of an instrument that is not open
+    key: $(test)_PASS
+    instrument: nowhere
+    steps:
+        - close:
+
+- scpi:
+    name: Open, identify and reset
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - open: $(scpi_addr)
+        - identify:
+            process_result: "<| $(result) == {'manufacturer': 'TESTIUM', 'model': 'FAKE-SCPI', 'serial': 'SN0001', 'firmware': '1.0.2'} |>"
+        - reset:
+
+- scpi:
+    name: Second open of the same instrument (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - open: $(scpi_addr)
+
+- scpi:
+    name: Typed answers on the shared instrument
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - query: {cmd: "MEAS:INT?", expected_result: 42}
+        - query: {cmd: "MEAS:NEG?", expected_result: -7}
+        - query: {cmd: "MEAS:FLOAT?", expected_result: 3.3}
+        - query: {cmd: "MEAS:FLOAT?", process_result: "<| 3.2 < $(result) < 3.4 |>"}
+        - query: {cmd: "MEAS:STR?", expected_result: RUN}
+        - query:
+            cmd: "MEAS:LIST?"
+            process_result: "<| $(result) == [1, 2.5, 'ABC', 'x,y'] |>"
+
+- scpi:
+    name: Stored result
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - query: {cmd: "MEAS:INT?", store_result: scpi_stored}
+
+- check:
+    name: Stored result value
+    key: $(test)_PASS
+    values:
+        - <| $(scpi_stored) == 42 |>
+
+- scpi:
+    name: Wrong expected value (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - query: {cmd: "MEAS:INT?", expected_result: 43}
+
+- scpi:
+    name: Repeated query until the value is reached
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - write: "ACQ:START 3"
+        - query: {cmd: "TRIG:STAT?", until: STOP, period: 0.1, timeout: 5, expected_result: STOP}
+
+- scpi:
+    name: Repeated query, value never reached (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - write: "ACQ:START 1000"
+        - query: {cmd: "TRIG:STAT?", until: STOP, period: 0.1, timeout: 0.5}
+
+- scpi:
+    name: Reset waits for the end of the operation
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - write: "CONF:DELAY 0.5"
+        - reset: {timeout: 5}
+
+- scpi:
+    name: Reset longer than the timeout (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    timeout: 0.3
+    steps:
+        - write: "CONF:DELAY 1.5"
+        - reset:
+
+- sleep: {name: Let the late answer arrive, timeout: 2}
+
+- scpi:
+    name: Reopen after the timeout
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - close:
+        - open: $(scpi_addr)
+        - errors:
+
+- scpi:
+    name: Query without answer (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    timeout: 0.3
+    steps:
+        - query: "NO:SUCH:CMD?"
+
+- scpi:
+    name: Error queue reported (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - errors:
+
+- scpi:
+    name: Error queue emptied by the previous read
+    key: $(test)_PASS
+    instrument: fake
+    mute: true
+    steps:
+        - errors: {expected_result: []}
+
+- scpi:
+    name: Instrument left open, closed at the end of the run
+    key: $(test)_PASS
+    instrument: left_open
+    steps:
+        - open: $(scpi_addr)
+        - query: {cmd: "MEAS:INT?", expected_result: 42}
+
+- scpi:
+    name: Close the instrument
+    key: $(test)_PASS
+    execute_on_stop: True
+    instrument: fake
+    steps:
+        - close:
+
+- console:
+    name: Stop the fake SCPI instrument
+    console_name: scpi_srv
+    execute_on_stop: True
+    key: $(test)_PASS
+    steps:
+        - close:

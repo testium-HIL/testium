@@ -62,6 +62,22 @@ main:
             - receive:
                 id: 3095372
                 timeout: 0.5
+        - scpi:
+            name: SCPI instrument
+            instrument: dmm
+            timeout: 2
+            mute: true
+            steps:
+            - open: "TCPIP::192.168.1.20::INSTR"
+            - open: {resource: "ASRL/dev/ttyUSB0::INSTR", baudrate: 115200, newline: crlf}
+            - identify:
+            - reset: {timeout: 10}
+            - write: "OUTP ON"
+            - write: {cmd: "OUTP ON"}
+            - query: "READ?"
+            - query: {cmd: ":TRIG:STAT?", until: STOP, period: 0.5, timeout: 10}
+            - errors:
+            - close:
 
 report:
     enabled: true

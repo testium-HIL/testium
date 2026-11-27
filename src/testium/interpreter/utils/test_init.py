@@ -37,6 +37,7 @@ from interpreter.test_items.test_item_tcl_func import TestItemTclFunc
 from interpreter.test_items.test_item_let import TestItemLet
 from interpreter.test_items.test_item_check import TestItemCheckValue
 from interpreter.test_items.test_item_json_rpc import TestItemJSON_RPC
+from interpreter.test_items.test_item_scpi import TestItemSCPI
 from interpreter.test_items.test_item_value_dialog import TestItemValueDialog
 from interpreter.test_items.test_item_note_dialog import TestItemNoteDialog
 from interpreter.test_items.test_item_image_dialog import TestItemImageDialog
@@ -61,6 +62,7 @@ def _constants_init():
     cst.TYPE_GROUP.item_class = TestItemGroup
     cst.TYPE_IMAGE_DLG.item_class = TestItemImageDialog
     cst.TYPE_JSON_RPC.item_class = TestItemJSON_RPC
+    cst.TYPE_SCPI.item_class = TestItemSCPI
     cst.TYPE_LET.item_class = TestItemLet
     cst.TYPE_CHECK.item_class = TestItemCheckValue
     cst.TYPE_MESSAGE_DLG.item_class = TestItemMsgDialog

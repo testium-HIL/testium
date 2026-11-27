@@ -28,6 +28,9 @@ dependencies = [
     "lxml",
     "pyside6",
     "pygls>=1.3",
+    "pyvisa",
+    "pyvisa-py",
+    "pyusb",
 ]
 classifiers = [
   "Development Status :: 5 - Production/Stable",

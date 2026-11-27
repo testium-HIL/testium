@@ -175,8 +175,9 @@ that job.
   constraints. If you need model-in-the-loop execution on deterministic
   hardware, VeriStand or dSPACE solve a different problem than this one.
 - **No instrument driver ecosystem.** TestStand and OpenTAP inherit large
-  catalogues of vendor drivers. testium gives you Python, Lua and Tcl, and you
-  write the glue.
+  catalogues of vendor drivers. testium sends SCPI commands to an instrument
+  with the `scpi` item. Beyond that, it gives you Python, Lua and Tcl, and
+  you write the glue.
 - **No built-in requirements traceability or test-management back end.**
   If your process mandates a qualified toolchain with requirement linking,
   the commercial suites are built for that and testium is not.

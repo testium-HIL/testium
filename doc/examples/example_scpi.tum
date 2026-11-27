@@ -1,0 +1,30 @@
+main:
+    name: Example of scpi item usage
+    version: 0.1
+    steps:
+
+        - scpi:
+            name: Instrument connection
+            instrument: dmm
+            steps:
+                - open: "TCPIP::192.168.1.20::INSTR"
+                - identify:
+                - reset: {timeout: 10}
+
+        - scpi:
+            name: Voltage measurement
+            instrument: dmm
+            steps:
+                - write: "CONF:VOLT:DC 10"
+                - query:
+                    cmd: "READ?"
+                    store_result: voltage
+                    process_result: "<| 4.9 < $(result) < 5.1 |>"
+                - errors:
+
+        - scpi:
+            name: Instrument disconnection
+            execute_on_stop: True
+            instrument: dmm
+            steps:
+                - close:

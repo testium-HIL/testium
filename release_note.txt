@@ -1,3 +1,11 @@
+version 0.8
+==============
+- New scpi item: sends SCPI commands to an instrument through its VISA
+  address (LAN, USB, serial port, GPIB). Actions: open, close, write,
+  query, reset, identify, errors.
+- scpi query: the answer is converted to a number or a list. With
+  until, the query is repeated until the expected answer is read.
+
 version 0.7
 ==============
 - New tcl_func item: calls a function of a Tcl script (Tcl 8.6 or later,
