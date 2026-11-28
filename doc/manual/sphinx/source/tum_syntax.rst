@@ -327,6 +327,7 @@ step-list attributes.
    test_items/items_common_attributes.rst
    test_items/check_test_item.rst
    test_items/console_test_item.rst
+   test_items/data_test_item.rst
    test_items/dialog_choices_test_item.rst
    test_items/dialog_image_test_item.rst
    test_items/dialog_message_test_item.rst

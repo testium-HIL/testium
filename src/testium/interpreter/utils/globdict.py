@@ -17,6 +17,9 @@ _resolved_cache = {}
 _cache_lock = Lock()
 _resolving = threading.local()
 _MISSING = object()
+# Read-only names served when a key is not in the global dict (data sets).
+NOT_FOUND = object()
+_fallback = None
 
 
 def set_update_queue(q):
@@ -29,6 +32,13 @@ def set_resolver(func):
     env_init; breaks the params <-> globdict import cycle)."""
     global _resolver
     _resolver = func
+
+
+def set_fallback(func):
+    """Register func(name) -> value or NOT_FOUND, tried by resolve_gd for
+    a name that is not in the global dict."""
+    global _fallback
+    _fallback = func
 
 
 def gd_generation():
@@ -67,9 +77,14 @@ def resolve_gd(name, default=None):
     dict; memoized per generation. A resolution cycle keeps the declared
     text, like the capped expansion loop."""
     with global_dict_lock:
-        if name not in global_dict:
-            return default
-        raw = global_dict[name]
+        found = name in global_dict
+        raw = global_dict.get(name)
+    if not found:
+        if _fallback is not None:
+            value = _fallback(name)
+            if value is not NOT_FOUND:
+                return value
+        return default
     if _resolver is None or not _has_markers(raw):
         return raw
     in_flight = getattr(_resolving, "names", None)

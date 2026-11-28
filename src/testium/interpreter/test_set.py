@@ -10,6 +10,7 @@ from interpreter.utils.py_func_exec import PyFuncExecEngine
 from interpreter.utils.api_srv import api_request
 from interpreter.utils import bins
 from interpreter.utils import step_ctrl
+from interpreter.utils import dataset
 from interpreter.utils.step_ctrl import StepController
 from runtime.tum_except import ETUMRuntimeError
 from interpreter.utils.constants import TestItemType as cst_type
@@ -203,6 +204,7 @@ class TestSet:
             tm.cleanup_instances("console")
             tm.cleanup_instances("plot")
             tm.cleanup_instances("scpi")
+            dataset.close_all()
 
         if a_test_is_skipped or a_test_is_disabled:
             tm.print_warn("A test has been skipped or disabled in this test run.")

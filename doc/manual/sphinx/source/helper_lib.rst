@@ -40,6 +40,22 @@ Add values to a running plot or read the last value from it:
    :undoc-members:
    :no-index:
 
+Data set helper function
+------------------------
+
+Add values to an open :ref:`data set<sec_data_test_item>`:
+
+.. code-block:: python
+
+    tm.add_data("supply", {"vout": 5.02, "iout": 0.31})
+    tm.add_data("trace", {"ch1": samples})
+
+* ``tm.add_data(name, values)`` follows the rules of the ``add`` action
+  of the ``data`` item.
+* A data set is read with ``tm.gd("supply")`` or ``tm.gd("supply.vout")``.
+* The function is also available in Lua (``tm.add_data``) and in Tcl
+  (``tm::add_data``, with a ``tm::dict`` of columns).
+
 Console and plot **lifecycle** management (``add_console``, ``remove_console``,
 ``console``, ``add_plot``, ``remove_plot``, ``plot``) is performed by the
 ``console`` and ``plot`` test items themselves, not from user ``py_func``

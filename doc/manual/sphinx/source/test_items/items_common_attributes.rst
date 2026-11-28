@@ -91,6 +91,10 @@ They are all optional; the table also gives their default values.
     |                       |                   | see :ref:`Store result<sec_store_result>`             |
     |                       |                   | for details.                                          |
     +-----------------------+-------------------+-------------------------------------------------------+
+    | ``store_data``        | /                 | Add the test result to a data set.                    |
+    |                       |                   | see :ref:`Store data<sec_store_data>`                 |
+    |                       |                   | for details.                                          |
+    +-----------------------+-------------------+-------------------------------------------------------+
 
 
 last test result
@@ -252,6 +256,29 @@ but before ``no_fail``. This ensures the real outcome is captured even when
         name: Use reboot status
         func_name: log_status
         param: [$(reboot_status)]
+
+
+.. _sec_store_data:
+
+Store data
+-----------------------------------------------
+
+The ``store_data`` attribute adds the test result to a column of a
+:ref:`data set<sec_data_test_item>`.
+
+.. code-block:: yaml
+
+    - py_func:
+        name: Read sensor
+        func_name: read_temperature
+        store_data: oven.temperature
+
+* The value is ``<data set>.<column>``. The data set must be open.
+* A number adds one row. A list of numbers adds one row per element.
+* It is the same as an ``add`` action with this single column: the data
+  set has only this column.
+* Like ``store_result``, it uses the result after ``process_result``.
+* The item fails if it has no value, or if the value is not a number.
 
 
 ``key`` and ``report`` attributes

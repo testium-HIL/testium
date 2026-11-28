@@ -5,6 +5,11 @@ version 0.8
   query, reset, identify, errors.
 - scpi query: the answer is converted to a number or a list. With
   until, the query is repeated until the expected answer is read.
+- New data item: records numbers in a named data set, written to a CSV
+  file as they are added. Actions: open, add, stats.
+- New store_data attribute on every item: adds the result to a data set.
+- A data set is read with $(name), $(name.column) and tm.gd().
+- Scripts: tm.add_data adds values to a data set (Python, Lua, Tcl).
 
 version 0.7
 ==============

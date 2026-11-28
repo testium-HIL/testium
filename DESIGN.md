@@ -157,6 +157,8 @@ application name.
 | `src/testium/interpreter/test_items/test_item_container.py` | Base class for container items |
 | `src/testium/interpreter/test_items/test_item_parallel.py` | `parallel` and `parallel_branch` items |
 | `src/testium/interpreter/test_items/test_item_scpi.py` | `scpi` item |
+| `src/testium/interpreter/test_items/test_item_data.py` | `data` item |
+| `src/testium/interpreter/utils/dataset.py` | Data sets, `store_data`, `tm.add_data` |
 | `src/testium/interpreter/utils/globdict.py` | Global variable dict |
 | `src/testium/interpreter/utils/termlog.py` | Terminal color output |
 | `src/testium/runtime/stdout_redirect.py` | `StdioRedirect` singleton (`stdio_redir`) |
@@ -244,6 +246,17 @@ Unlike `unittest` (which runs in-process), pytest runs in a **subprocess on the 
 - `pyvisa` is imported at the first `open`. PyInstaller: `pyvisa`, `pyvisa_py` and `usb` are named in `hiddenimports` (backend loaded by name).
 - Validation: `test/validation/items/scpi/` runs against `scpi_fake_server.py` (stdlib TCP server) through a `TCPIP::...::SOCKET` address, so `pyvisa-py` is exercised without hardware.
 - Not covered: binary blocks, automatic error check after each action.
+
+### `data` item and data sets
+`src/testium/interpreter/utils/dataset.py` holds the data sets: `DataSet` is one x axis (`x`, reserved name) and named columns of floats, in the main process, so it works in batch. The module keeps its own registry (`_datasets`), outside the global dict: nothing is published on an add. `test_set.py` calls `dataset.close_all()` at the end of the run.
+
+- `src/testium/interpreter/test_items/test_item_data.py`: `data` item, actions `open`, `add`, `stats`. `add` has an unstructured body (keys are columns, common attribute names removed).
+- x of an added row: the `x` key, else `x_start + i * x_step`, else elapsed seconds (a number added), else the row index (a list added). The first add fixes the mode and the columns.
+- File: each add writes its rows, then `flush` and `fsync`. The CSV is complete after a crash.
+- Read access: `globdict.resolve_gd` calls a fallback (`set_fallback`, same wiring idea as `set_resolver`) for a name that is not in the global dict. `dataset._lookup` serves `<set>` and `<set>.<column>`. `resolve_gd` is the common point of `$( )` and of `tm.gd()` from the subprocesses, so both read a data set. A global of the same name wins.
+- `store_data` (`COMMON_PARAMS`): applied in `run_test_end` right after `store_result`, with the same value. `dataset.store()` splits `<set>.<column>` at the last dot.
+- `tm.add_data(name, values)`: `api/testium.py`, listed in `SUPPORTED_API` (Python wrapper generated), in the `SUPPORTED_API` list of `lua_func/tm.lua`, and written by hand in `tcl_func/tm.tcl`.
+- `dataset.add_listener()` is the hook for the plot link: listeners are called on `reset` and `append`.
 
 ### Graceful item load
 A self-loading item whose `load()` fails (a `unittest` test file importing a missing module, `pytest` not installed on the host, …) must not abort the **whole** test load. `TestSet._load_item()` wraps the `load()` call: on any exception it emits `tm.print_warn(...)` and stores the reason in `item._load_error` instead of propagating. The `@test_run` wrapper (`test_item.py`) turns a non-None `_load_error` into a clean run-time `FAILURE` (the message is printed once by `write_footer`), so the rest of the campaign still loads and runs. Scoped to the self-loading, module-loading items (`unittest`, `pytest`); structural action loading (`console`/`plot`/`json_rpc`) stays fail-fast at load.

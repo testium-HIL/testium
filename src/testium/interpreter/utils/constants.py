@@ -38,6 +38,8 @@ class TestItemType(Enum):
     TYPE_JSON_RPC_ACTION    = TestItemEnum("json_rpc_action", "JSON-RPC action")
     TYPE_SCPI               = TestItemEnum("scpi", "SCPI")
     TYPE_SCPI_ACTION        = TestItemEnum("scpi_action", "SCPI action")
+    TYPE_DATA               = TestItemEnum("data", "Data")
+    TYPE_DATA_ACTION        = TestItemEnum("data_action", "Data action")
     TYPE_PARALLEL           = TestItemEnum("parallel", "Parallel")
     TYPE_PARALLEL_BRANCH    = TestItemEnum("parallel_branch", "Parallel branch")
     TYPE_ROOT               = TestItemEnum("default", "default")

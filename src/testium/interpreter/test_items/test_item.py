@@ -12,6 +12,7 @@ from interpreter.utils.constants import TestItemType as cst_type
 from interpreter.utils.eval import (post_evaluate, to_bool_strict,
                                     unwrap_expression)
 from interpreter.utils.step_ctrl import JumpRequested
+import interpreter.utils.dataset as dataset
 from runtime.tum_except import ETUMSyntaxError, ETUMRuntimeError, \
     item_load_context, wrap_lines
 
@@ -37,6 +38,8 @@ COMMON_PARAMS = ParamSet(
     Param("process_result",  doc="<| |> expression containing $(result), applied "
                                  "to the test result."),
     Param("store_result",    doc="Global-dict key in which to store the test result."),
+    Param("store_data",      doc="'<data set>.<column>' to which the test result "
+                                 "is added. The data set must be open."),
     Param("expected_result", doc="Expected outcome, compared literally; a <| |> "
                                  "expression is evaluated first."),
     Param("no_fail",         doc="Boolean or <| |> expression; if true, never "
@@ -208,6 +211,7 @@ class TestItem:
         self._execute_on_stop_raw = False
         self._post_eval = None
         self._store_result = None
+        self._store_data = None
         self._expected_result = None
         self._no_fail = None
         self._is_stopped = False
@@ -276,6 +280,9 @@ class TestItem:
 
                 if "store_result" in dict_item:
                     self._store_result = dict_item["store_result"]
+
+                if "store_data" in dict_item:
+                    self._store_data = dict_item["store_data"]
 
                 if "expected_result" in dict_item:
                     self._expected_result = dict_item["expected_result"]
@@ -450,6 +457,7 @@ class TestItem:
         # Store result in a global variable if requested (before no_fail so
         # the real outcome is captured when result.value is None)
         self.store_result()
+        self.store_data()
         # Case of the no_fail true parameter
         self.process_no_fail()
 
@@ -515,6 +523,21 @@ class TestItem:
             value = self.result.value
         tm.setgd(var_name, value)
         print(f"Stored result in '$({var_name})': {value}")
+
+    def store_data(self):
+        if self._store_data is None:
+            return
+        target = self._prms.expanse(self._store_data)
+        if self.result.value is None:
+            if self.result.test_result == TestValue.SUCCESS:
+                self.result.set(
+                    TestValue.FAILURE,
+                    f"store_data: the item has no value to add to '{target}'.")
+            return
+        try:
+            dataset.store(target, self.result.value)
+        except ETUMRuntimeError as e:
+            self.result.set(TestValue.FAILURE, f"store_data: {e._message}")
 
     def process_report(self, report_eval):
         tm.print_debug(f"Export reported values:")

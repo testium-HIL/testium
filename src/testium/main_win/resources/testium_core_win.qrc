@@ -41,6 +41,7 @@
         <file alias="pause2.png">black/pause2.png</file>
         <file alias="plot.png">black/plot.png</file>
         <file alias="scpi.png">black/scpi.png</file>
+        <file alias="data.png">black/data.png</file>
         <file alias="question.png">black/question.png</file>
         <file alias="report.png">black/report.png</file>
         <file alias="results.png">black/results.png</file>
@@ -98,6 +99,7 @@
         <file alias="pause2.png">white/pause2.png</file>
         <file alias="plot.png">white/plot.png</file>
         <file alias="scpi.png">white/scpi.png</file>
+        <file alias="data.png">white/data.png</file>
         <file alias="question.png">white/question.png</file>
         <file alias="report.png">white/report.png</file>
         <file alias="results.png">white/results.png</file>
@@ -155,6 +157,7 @@
         <file alias="pause2.png">color/pause2.png</file>
         <file alias="plot.png">color/plot.png</file>
         <file alias="scpi.png">color/scpi.png</file>
+        <file alias="data.png">color/data.png</file>
         <file alias="question.png">color/question.png</file>
         <file alias="report.png">color/report.png</file>
         <file alias="results.png">color/results.png</file>

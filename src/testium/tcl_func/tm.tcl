@@ -54,3 +54,11 @@ proc ::tm::delgd {name} {
     ::tmrpc::call delgd [::tmjson::encode_list [::list [::tm::str $name]]]
     return
 }
+
+# ---------- Data sets ----------
+
+# values: a tm::dict of columns, each a number or a tm::list of numbers.
+proc ::tm::add_data {name values} {
+    ::tmrpc::call add_data [::tmjson::encode_list [::list [::tm::str $name] $values]]
+    return
+}

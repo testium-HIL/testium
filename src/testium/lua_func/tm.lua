@@ -5,6 +5,7 @@ local SUPPORTED_API = {
     "gd",
     "setgd",
     "delgd",
+    "add_data",
 }
 
 -- underlying function

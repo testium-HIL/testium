@@ -1,0 +1,33 @@
+main:
+    name: Example of data item usage
+    version: 0.1
+    steps:
+
+        - data:
+            name: Data set creation
+            data_name: ramp
+            steps:
+                - open: {file: $(test_directory)/tmp/ramp.csv}
+
+        - loop:
+            name: Recording
+            iterator: 10
+            steps:
+                - data:
+                    name: Add a row
+                    data_name: ramp
+                    steps:
+                        - add: {level: "<| $(loop_index) * 0.5 |>"}
+                - sleep: {name: Wait, timeout: 0.2}
+
+        - data:
+            name: Verdict
+            data_name: ramp
+            steps:
+                - stats: {name: maximum, column: level, compute: max, expected_result: 4.5}
+                - stats: {name: mean, column: level, compute: mean, store_result: ramp_mean}
+
+        - check:
+            name: Values of the first half
+            values:
+                - <| max($(ramp.level)[:5]) == 2.0 |>

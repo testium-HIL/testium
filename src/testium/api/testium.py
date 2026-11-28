@@ -4,6 +4,7 @@ import sys
 import textwrap
 from time import monotonic
 import interpreter.utils.globdict as globdict
+import interpreter.utils.dataset as dataset
 from runtime.tum_except import (ETUMSyntaxError, wrap_lines)
 
 ###############################################################################
@@ -125,6 +126,22 @@ def add_plot_values(name: str, values: dict) -> None:
     if p is None:
         raise ETUMSyntaxError('plot with name "{}" was not found'.format(name))
     p.add(values)
+
+
+def add_data(name: str, values: dict) -> None:
+    """
+    Function which adds values to an open data set.
+
+    Each key of ``values`` is a column name. A number adds one row, a
+    list of numbers adds one row per element. The optional ``x`` key
+    gives the abscissas of the added rows.
+
+    :param name: The name of the data set.
+    :type name: str
+    :param values: a dictionary of numbers or lists of numbers
+    :type values: dict
+    """
+    dataset.add(name, values)
 
 
 def last_plot_value(name: str) -> dict:
