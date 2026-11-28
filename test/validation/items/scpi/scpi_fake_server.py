@@ -8,9 +8,16 @@ Usage:
   python3 scpi_fake_server.py <port>
 """
 import socket
+import struct
 import sys
 import threading
 import time
+
+
+def block(payload):
+    """IEEE 488.2 definite length block."""
+    size = str(len(payload))
+    return b"#" + str(len(size)).encode() + size.encode() + payload
 
 
 class Instrument:
@@ -60,17 +67,28 @@ class Instrument:
             return '1,2.5,ABC,"x,y"'
         if cmd == "MEAS:STR?":
             return "RUN"
+        if cmd == "WAV:BYTE?":
+            # 10 is the line feed: the block must be read by its length.
+            return block(bytes([0, 10, 127, 255]))
+        if cmd == "WAV:WORD?":
+            return block(struct.pack("<3h", -2, 10, 300))
+        if cmd == "WAV:WORD:BE?":
+            return block(struct.pack(">3h", -2, 10, 300))
+        if cmd == "WAV:REAL?":
+            return block(struct.pack("<2f", 1.5, -0.25))
         self.errors.append('-113,"Undefined header"')
         return None
 
 
 def serve_client(conn, instrument):
-    with conn, conn.makefile("rw", newline="\n") as stream:
+    with conn, conn.makefile("rwb") as stream:
         try:
             for line in stream:
-                answer = instrument.handle(line)
+                answer = instrument.handle(line.decode())
                 if answer is not None:
-                    stream.write(answer + "\n")
+                    if isinstance(answer, str):
+                        answer = answer.encode()
+                    stream.write(answer + b"\n")
                     stream.flush()
         except OSError:
             pass

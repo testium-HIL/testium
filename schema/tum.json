@@ -2538,6 +2538,17 @@
             "period": {
               "description": "Seconds between two queries when 'until' is set.",
               "default": 0.2
+            },
+            "type": {
+              "description": "If set, the answer is read as a binary block of samples of this type: uint8, int8, uint16, int16 or float32, with an optional '_be' suffix for big-endian. The result is the list of values."
+            },
+            "scale": {
+              "description": "With 'type': value = (sample + offset) * scale.",
+              "default": 1
+            },
+            "offset": {
+              "description": "With 'type': value = (sample + offset) * scale.",
+              "default": 0
             }
           },
           "required": [

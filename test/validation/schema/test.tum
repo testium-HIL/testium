@@ -76,6 +76,7 @@ main:
             - write: {cmd: "OUTP ON"}
             - query: "READ?"
             - query: {cmd: ":TRIG:STAT?", until: STOP, period: 0.5, timeout: 10}
+            - query: {cmd: ":WAV:DATA?", type: uint8, scale: 0.04, offset: -177}
             - errors:
             - close:
         - data:

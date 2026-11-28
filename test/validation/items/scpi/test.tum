@@ -61,6 +61,60 @@
             process_result: "<| $(result) == [1, 2.5, 'ABC', 'x,y'] |>"
 
 - scpi:
+    name: Binary blocks
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - query: {name: bytes, cmd: "WAV:BYTE?", type: uint8, expected_result: [0, 10, 127, 255]}
+        - query: {name: signed bytes, cmd: "WAV:BYTE?", type: int8, expected_result: [0, 10, 127, -1]}
+        - query: {name: words, cmd: "WAV:WORD?", type: int16, expected_result: [-2, 10, 300]}
+        - query: {name: big-endian words, cmd: "WAV:WORD:BE?", type: int16_be, expected_result: [-2, 10, 300]}
+        - query: {name: floats, cmd: "WAV:REAL?", type: float32, expected_result: [1.5, -0.25]}
+        - query:
+            name: scaled
+            cmd: "WAV:BYTE?"
+            type: uint8
+            offset: -127
+            scale: 0.5
+            expected_result: [-63.5, -58.5, 0.0, 64.0]
+        - query: {name: text after a block, cmd: "MEAS:INT?", expected_result: 42}
+
+- data:
+    name: Open the trace data set
+    key: $(test)_PASS
+    data_name: scpi_trace
+    steps:
+        - open: {x_start: -1, x_step: 1}
+
+- scpi:
+    name: Binary block stored in a data set
+    key: $(test)_PASS
+    instrument: fake
+    steps:
+        - query: {cmd: "WAV:BYTE?", type: uint8, store_data: scpi_trace.ch1}
+
+- check:
+    name: Trace values and abscissas
+    key: $(test)_PASS
+    values:
+        - <| $(scpi_trace.ch1) == [0.0, 10.0, 127.0, 255.0] |>
+        - <| $(scpi_trace.x) == [-1.0, 0.0, 1.0, 2.0] |>
+
+- scpi:
+    name: Unknown block type (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - query: {cmd: "WAV:BYTE?", type: uint12}
+
+- scpi:
+    name: Block type with until (explicit failure)
+    key: $(test)_FAIL
+    instrument: fake
+    steps:
+        - query: {cmd: "WAV:BYTE?", type: uint8, until: 1}
+
+- scpi:
     name: Stored result
     key: $(test)_PASS
     instrument: fake

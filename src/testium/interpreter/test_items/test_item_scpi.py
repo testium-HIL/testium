@@ -21,6 +21,11 @@ _INSTANCES = "scpi"
 _NEWLINES = {"lf": "\n", "crlf": "\r\n", "cr": "\r"}
 _INT_RE = re.compile(r"[+-]?\d+")
 _FLOAT_RE = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+# 'type' of a binary block query -> struct format of one sample.
+_BLOCK_TYPES = {"uint8": "B", "int8": "b", "uint16": "H", "int16": "h",
+                "float32": "f"}
+# Values shown in the log for a long list.
+_LOG_VALUES = 8
 # Upper bound on the SYST:ERR? reads of one 'errors' action.
 _MAX_ERRORS = 100
 
@@ -142,6 +147,38 @@ class ScpiInstrument:
         return answer
 
 
+    def query_block(self, cmd, timeout, block_type):
+        """Send cmd and return the samples of the binary block answer."""
+        name, _, order = str(block_type).partition("_")
+        if name not in _BLOCK_TYPES or order not in ("", "be"):
+            raise ETUMRuntimeError(
+                f"Unknown 'type' {block_type!r}. Accepted: "
+                f"{', '.join(_BLOCK_TYPES)}, with an optional '_be' suffix.")
+        self._log(">", cmd)
+        try:
+            self._inst.timeout = max(float(timeout), 0.0) * 1000
+            values = self._inst.query_binary_values(
+                cmd, datatype=_BLOCK_TYPES[name],
+                is_big_endian=(order == "be"), container=list)
+        except Exception as e:
+            if _is_timeout(e):
+                raise ETUMRuntimeError(
+                    f"Instrument '{self.name}': no answer to '{cmd}' within "
+                    f"the {timeout:g}s timeout.")
+            raise ETUMRuntimeError(
+                f"Instrument '{self.name}': binary query '{cmd}' failed "
+                f"({type(e).__name__}: {e}).")
+        self._log("<", f"{len(values)} {name} values")
+        return values
+
+
+def _short(values):
+    if len(values) <= _LOG_VALUES:
+        return str(values)
+    head = ", ".join(str(v) for v in values[:_LOG_VALUES])
+    return f"[{head}, ...] ({len(values)} values)"
+
+
 def _is_timeout(exc):
     try:
         from pyvisa.errors import VisaIOError
@@ -215,6 +252,14 @@ class TestItemScpiAction(TestItemAction):
         except (TypeError, ValueError):
             raise ETUMRuntimeError(
                 f"'timeout' must be a number of seconds (got {value!r}).")
+
+    def number(self, key, default):
+        value = self._prms.getParam(key, default=default, processed=True)
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            raise ETUMRuntimeError(
+                f"'{key}' must be a number (got {value!r}).")
 
     def command(self):
         cmd = self._prms.getParam("cmd", default=None, processed=True)
@@ -328,6 +373,15 @@ class TestItemScpiQuery(TestItemScpiAction):
                   "this value."),
         Param("period", default=0.2,
               doc="Seconds between two queries when 'until' is set."),
+        Param("type", default=None,
+              doc="If set, the answer is read as a binary block of samples "
+                  "of this type: uint8, int8, uint16, int16 or float32, with "
+                  "an optional '_be' suffix for big-endian. The result is "
+                  "the list of values."),
+        Param("scale", default=1,
+              doc="With 'type': value = (sample + offset) * scale."),
+        Param("offset", default=0,
+              doc="With 'type': value = (sample + offset) * scale."),
     )
     BODY_PARAM = "cmd"
 
@@ -336,6 +390,19 @@ class TestItemScpiQuery(TestItemScpiAction):
         cmd = self.command()
         timeout = self.timeout()
         raw_until = self._prms.getParam("until", default=None)
+        block_type = self._prms.getParam("type", default=None, processed=True)
+        if block_type is not None:
+            if raw_until is not None:
+                raise ETUMRuntimeError(
+                    "'type' and 'until' cannot be used together.")
+            scale = self.number("scale", 1)
+            offset = self.number("offset", 0)
+            values = inst.query_block(cmd, timeout, block_type)
+            if scale != 1 or offset != 0:
+                values = [(v + offset) * scale for v in values]
+            if not inst.mute:
+                print(f"  | = {_short(values)}")
+            return values
         if raw_until is None:
             return convert(inst.query(cmd, timeout))
 

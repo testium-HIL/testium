@@ -245,7 +245,8 @@ Unlike `unittest` (which runs in-process), pytest runs in a **subprocess on the 
 - `query` with `until` repeats the query every `period` until the typed answer equals `until`. Stop is honoured between two queries; one read blocks at most for its timeout.
 - `pyvisa` is imported at the first `open`. PyInstaller: `pyvisa`, `pyvisa_py` and `usb` are named in `hiddenimports` (backend loaded by name).
 - Validation: `test/validation/items/scpi/` runs against `scpi_fake_server.py` (stdlib TCP server) through a `TCPIP::...::SOCKET` address, so `pyvisa-py` is exercised without hardware.
-- Not covered: binary blocks, automatic error check after each action.
+- `query` with `type` reads an IEEE 488.2 block with `query_binary_values` (PyVISA reads by the announced length, so a line feed inside the data is harmless; covered by the fake server). `scale` and `offset` are applied in the item. A long list is shortened in the log (`_short`).
+- Not covered: automatic error check after each action.
 
 ### `data` item and data sets
 `src/testium/interpreter/utils/dataset.py` holds the data sets: `DataSet` is one x axis (`x`, reserved name) and named columns of floats, in the main process, so it works in batch. The module keeps its own registry (`_datasets`), outside the global dict: nothing is published on an add. `test_set.py` calls `dataset.close_all()` at the end of the run.
