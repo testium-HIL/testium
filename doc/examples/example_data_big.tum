@@ -1,0 +1,166 @@
+# Performance and robustness of the data item with a large data set.
+# The number of points is set on the command line, after the file name:
+#   testium -b example_data_big.tum -d data_big_n=1000000
+
+config_file:
+    - param.yaml
+
+main:
+    name: Example of a large data set
+    version: 0.1
+    steps:
+
+        - group:
+            name: Curve of data_big_n points
+            steps:
+
+                - data:
+                    name: open the curve
+                    data_name: big
+                    steps:
+                        - open: {file: $(test_directory)/tmp/big.csv, x_start: 0, x_step: 0.001}
+
+                - py_func:
+                    name: add from a returned list
+                    doc: The function returns the list, store_data adds it.
+                    file: $(test_directory)/dummy/data_big.py
+                    func_name: wave
+                    param: [$(data_big_n)]
+                    store_data: big.y
+
+                - data:
+                    name: statistics
+                    data_name: big
+                    steps:
+                        - stats: {name: count, column: y, compute: count, process_result: "<| $(result) == $(data_big_n) |>"}
+                        - stats: {name: all, column: y}
+
+                - check:
+                    name: read in an expression
+                    doc: The list is copied as text in the expression.
+                    values:
+                        - <| len($(big.y)) == $(data_big_n) |>
+
+                - py_func:
+                    name: read from a script
+                    file: $(test_directory)/dummy/data_big.py
+                    func_name: read_set
+                    param: [big]
+                    process_result: "<| $(result) == [$(data_big_n), $(data_big_n)] |>"
+
+                - data:
+                    name: add from an expression
+                    data_name: big
+                    steps:
+                        - open: {x_start: 0, x_step: 0.001}
+                        - add: {y: "<| [i % 100 for i in range($(data_big_n))] |>"}
+                        - stats: {name: count, column: y, compute: count, process_result: "<| $(result) == $(data_big_n) |>"}
+
+                - data:
+                    name: open for the script
+                    data_name: big
+                    steps:
+                        - open: {x_start: 0, x_step: 0.001}
+
+                - py_func:
+                    name: add from a script
+                    file: $(test_directory)/dummy/data_big.py
+                    func_name: add_in_one_call
+                    param: [big, $(data_big_n)]
+
+        - group:
+            name: Time series of data_big_rows rows
+            steps:
+
+                - data:
+                    name: open the series with a file
+                    data_name: rows_file
+                    steps:
+                        - open: {file: $(test_directory)/tmp/big_rows.csv}
+
+                - py_func:
+                    name: rows with a file
+                    doc: Each row is written and synchronized to the disk.
+                    file: $(test_directory)/dummy/data_big.py
+                    func_name: add_row_by_row
+                    param: [rows_file, $(data_big_rows)]
+
+                - data:
+                    name: open the series in memory
+                    data_name: rows_memory
+                    steps:
+                        - open:
+
+                - py_func:
+                    name: rows in memory
+                    file: $(test_directory)/dummy/data_big.py
+                    func_name: add_row_by_row
+                    param: [rows_memory, $(data_big_rows)]
+
+                - loop:
+                    name: rows from the test file
+                    iterator: 200
+                    steps:
+                        - data:
+                            name: one row
+                            data_name: rows_file
+                            steps:
+                                - add: {y: $(loop_index)}
+
+        - group:
+            name: Limit values
+            steps:
+
+                - data:
+                    name: open the limit values
+                    data_name: limits
+                    steps:
+                        - open: {file: $(test_directory)/tmp/big_limits.csv}
+
+                - py_func:
+                    name: add the largest and smallest numbers
+                    file: $(test_directory)/dummy/data_big.py
+                    func_name: limit_values
+                    store_data: limits.y
+
+                - check:
+                    name: limit values read back
+                    values:
+                        - <| $(limits.y) == [1.7976931348623157e+308, 5e-324, -1.7976931348623157e+308] |>
+
+                - data:
+                    name: statistics that overflow are refused
+                    data_name: limits
+                    expected_result: FAIL
+                    steps:
+                        - add: {y: [1.7976931348623157e+308, 1.7976931348623157e+308]}
+                        - stats: {column: y, compute: sum}
+
+                - data:
+                    name: not a number is refused
+                    data_name: limits
+                    expected_result: FAIL
+                    steps:
+                        - add: {y: "<| float('nan') |>"}
+
+                - data:
+                    name: infinity is refused
+                    data_name: limits
+                    expected_result: FAIL
+                    steps:
+                        - add: {y: "<| float('inf') |>"}
+
+        - py_func:
+            name: Durations
+            file: $(test_directory)/dummy/data_big.py
+            func_name: summary
+            param:
+                - - add from a returned list
+                  - statistics
+                  - read in an expression
+                  - read from a script
+                  - add from an expression
+                  - add from a script
+                  - rows with a file
+                  - rows in memory
+                  - rows from the test file

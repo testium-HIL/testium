@@ -41,7 +41,13 @@ def _numbers(name, value):
         if isinstance(v, bool) or not isinstance(v, numbers.Real):
             raise ETUMRuntimeError(
                 f"Data column '{name}': {v!r} is not a number.")
-        out.append(float(v))
+        v = float(v)
+        # NaN and infinities break the statistics, the expressions and the
+        # JSON link to Lua and Tcl.
+        if not math.isfinite(v):
+            raise ETUMRuntimeError(
+                f"Data column '{name}': {v!r} is not a finite number.")
+        out.append(v)
     return out, isinstance(value, (list, tuple))
 
 
@@ -195,7 +201,12 @@ class DataSet:
 
         def one(col):
             values = self.column(col)
-            res = _compute(self.name, col, values, names)
+            try:
+                res = _compute(self.name, col, values, names)
+            except OverflowError:
+                raise ETUMRuntimeError(
+                    f"Data set '{self.name}': the statistics of column "
+                    f"'{col}' overflow.")
             return res[names[0]] if single else res
 
         if column is not None:

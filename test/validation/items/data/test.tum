@@ -96,6 +96,20 @@
     steps:
         - add: {v: text, w: 1}
 
+- data:
+    name: Not a finite number (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: "<| float('nan') |>", w: 1}
+
+- data:
+    name: Infinity (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: "<| float('inf') |>", w: 1}
+
 - check:
     name: Read the data set as a variable
     key: $(test)_PASS

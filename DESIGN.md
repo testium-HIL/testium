@@ -106,6 +106,9 @@ This replaced the previous fragile scheme (parent reserved a port via `bind(0)`+
 - `JsonRpcBase.wait_ready()` always settles (event set on success **and** failure) and returns the actual connection outcome — a connect failure no longer hangs a `wait_ready()` caller.
 - Non-sentinel subprocess stdout/stderr is still forwarded to the parent log (early-startup errors stay visible).
 
+### JSON-RPC link and large messages
+`runtime/jrpc.py`: the socket has a 0.1 s timeout for the receive loop. `_send` sends by pieces and retries on that timeout: `sendall` raised it in the middle of a message of a few megabytes, the error was lost in the handler thread and the caller waited for its one-hour timeout. `_recv_loop` reads 64 kB at a time and joins the pieces only when a line end arrives. Found with `doc/examples/example_data_big.tum` (a `py_func` returning 100 000 values).
+
 ### Subprocess API contract (py_func / lua_func)
 
 User test scripts running inside a `py_func` or `lua_func` subprocess **must** use the JSON-RPC bridge to interact with testium state:
@@ -254,7 +257,9 @@ Unlike `unittest` (which runs in-process), pytest runs in a **subprocess on the 
 
 - `src/testium/interpreter/test_items/test_item_data.py`: `data` item, actions `open`, `add`, `stats`. `add` has an unstructured body (keys are columns, common attribute names removed).
 - x of an added row: the `x` key, else `x_start + i * x_step`, else elapsed seconds (a number added), else the row index (a list added). The first add fixes the mode and the columns.
-- File: each add writes its rows, then `flush` and `fsync`. The CSV is complete after a crash.
+- File: each add writes its rows, then `flush` and `fsync`. The CSV is complete after a crash (checked with `kill -9` during a run). Cost measured on the development PC: about 5 ms per add with a file, 0.5 ms without.
+- Values must be finite: NaN and infinities are refused at the add (they break the statistics, the `<| |>` expressions and the JSON link to Lua and Tcl).
+- `doc/examples/example_data_big.tum` measures the paths with a large set (`-d data_big_n=1000000`).
 - Read access: `globdict.resolve_gd` calls a fallback (`set_fallback`, same wiring idea as `set_resolver`) for a name that is not in the global dict. `dataset._lookup` serves `<set>` and `<set>.<column>`. `resolve_gd` is the common point of `$( )` and of `tm.gd()` from the subprocesses, so both read a data set. A global of the same name wins.
 - `store_data` (`COMMON_PARAMS`): applied in `run_test_end` right after `store_result`, with the same value. `dataset.store()` splits `<set>.<column>` at the last dot.
 - `tm.add_data(name, values)`: `api/testium.py`, listed in `SUPPORTED_API` (Python wrapper generated), in the `SUPPORTED_API` list of `lua_func/tm.lua`, and written by hand in `tcl_func/tm.tcl`.

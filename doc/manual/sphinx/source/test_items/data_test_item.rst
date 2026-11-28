@@ -96,6 +96,8 @@ names.
 Rules:
 
 * A number adds one row. A list of numbers adds one row per element.
+* The values must be finite numbers: not-a-number and infinities are
+  refused.
 * The first ``add`` defines the columns. Every later ``add`` must give
   the same columns.
 * All the columns of one ``add`` must have the same length.

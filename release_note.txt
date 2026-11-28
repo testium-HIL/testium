@@ -14,6 +14,8 @@ version 0.8
 - Scripts: tm.add_data adds values to a data set (Python, Lua, Tcl).
 - plot open: data links the plot to data sets. The plot follows the
   rows added to them.
+- py_func, lua_func, tcl_func: a large value passed to or returned by a
+  function no longer blocks the test.
 
 version 0.7
 ==============
