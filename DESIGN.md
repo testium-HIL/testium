@@ -246,6 +246,7 @@ Unlike `unittest` (which runs in-process), pytest runs in a **subprocess on the 
 - `pyvisa` is imported at the first `open`. PyInstaller: `pyvisa`, `pyvisa_py` and `usb` are named in `hiddenimports` (backend loaded by name).
 - Validation: `test/validation/items/scpi/` runs against `scpi_fake_server.py` (stdlib TCP server) through a `TCPIP::...::SOCKET` address, so `pyvisa-py` is exercised without hardware.
 - `query` with `type` reads an IEEE 488.2 block with `query_binary_values` (PyVISA reads by the announced length, so a line feed inside the data is harmless; covered by the fake server). `scale` and `offset` are applied in the item. A long list is shortened in the log (`_short`).
+- USB resources are read by chunks of 500 bytes (`_USB_CHUNK`): one USB packet per USB-TMC transfer. The Rigol MSO2202A times out on any larger read request with `pyvisa-py` (measured: 500 passes, 501 fails).
 - Not covered: automatic error check after each action.
 
 ### `data` item and data sets

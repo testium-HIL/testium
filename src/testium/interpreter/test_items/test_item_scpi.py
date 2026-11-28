@@ -26,6 +26,9 @@ _BLOCK_TYPES = {"uint8": "B", "int8": "b", "uint16": "H", "int16": "h",
                 "float32": "f"}
 # Values shown in the log for a long list.
 _LOG_VALUES = 8
+# USB read size: with its 12-byte header a transfer fits in one 512-byte
+# packet. Some instruments (Rigol MSO2000A) time out on larger transfers.
+_USB_CHUNK = 500
 # Upper bound on the SYST:ERR? reads of one 'errors' action.
 _MAX_ERRORS = 100
 
@@ -99,6 +102,8 @@ class ScpiInstrument:
             inst.write_termination = _NEWLINES[self._newline]
             if self._baudrate is not None:
                 inst.baud_rate = self._baudrate
+            if self.resource.upper().startswith("USB"):
+                inst.chunk_size = _USB_CHUNK
         except ETUMRuntimeError:
             raise
         except Exception as e:
