@@ -1,3 +1,5 @@
+.. _sec_plot_item:
+
 **plot** test item
 ============================================================
 
@@ -50,6 +52,28 @@ plot line values are stored in CSV format.
             - open:
                 name: open the plot
                 log_path: $(test_directory)/tmp
+
+The optional ``data`` parameter links the plot to one or several
+:ref:`data sets<sec_data_test_item>`:
+
+.. code-block:: yaml
+    :caption: plot linked to data sets
+
+    - plot:
+        name: Open the plot window
+        plot_name: bench
+        steps:
+            - open: {data: [supply, trace]}
+
+* ``data`` is a data set name, or a list of names.
+* The plot draws one line per column, named ``<data set>.<column>``.
+* The plot is updated each time rows are added to a linked data set.
+* When a linked data set is opened again, its lines are cleared.
+* The plot can be opened before or after the data set.
+* A data set filled one number at a time is drawn against the time, like
+  the lines of the ``add`` action. Both can share a window.
+* A data set filled with lists is drawn against its abscissas. Use a
+  separate plot window for it.
 
 ``close`` action
 ----------------------

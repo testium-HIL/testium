@@ -79,6 +79,12 @@ main:
             - query: {cmd: ":WAV:DATA?", type: uint8, scale: 0.04, offset: -177}
             - errors:
             - close:
+        - plot:
+            name: Linked plot
+            plot_name: linked
+            steps:
+            - open: {data: [supply, trace]}
+            - open: {data: supply, log_path: tmp}
         - data:
             name: Data set
             data_name: supply

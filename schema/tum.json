@@ -962,6 +962,9 @@
         },
         "log_path": {
           "description": "Optional file to which the plot data are appended."
+        },
+        "data": {
+          "description": "Name, or list of names, of the data sets drawn by the plot. The plot is updated each time rows are added."
         }
       }
     },

@@ -1,5 +1,5 @@
 main:
-    name: Example of scpi item usage with a Rigol MSO2202A
+    name: Example of scpi and data items usage with a Rigol MSO2202A
     version: 0.1
     steps:
 
@@ -27,26 +27,7 @@ main:
                 - query: {name: acquisition type, cmd: ":ACQ:TYPE?", expected_result: NORM}
 
         - scpi:
-            name: Stop the acquisition
-            instrument: scope
-            steps:
-                - write: ":STOP"
-                - query: {name: wait for stop, cmd: ":TRIG:STAT?", until: STOP, timeout: 5}
-
-        - scpi:
-            name: Measurement
-            instrument: scope
-            steps:
-                - query: {name: peak to peak voltage, cmd: ":MEAS:VPP? CHAN1", store_result: scope_vpp}
-
-        - check:
-            name: Valid measurement
-            doc: 9.9e37 is the answer of the oscilloscope to an invalid measurement.
-            values:
-                - <| $(scope_vpp) < 9e37 |>
-
-        - scpi:
-            name: Waveform scaling
+            name: Waveform format and scaling
             instrument: scope
             steps:
                 - write: ":WAV:SOUR CHAN1"
@@ -58,26 +39,59 @@ main:
                 - query: {name: voltage origin, cmd: ":WAV:YOR?", store_result: scope_yor}
                 - query: {name: voltage reference, cmd: ":WAV:YREF?", store_result: scope_yref}
 
-        - data:
-            name: Trace data set
-            data_name: trace
+        - plot:
+            name: Trace plot
+            condition: <| not tm.text_mode() |>
+            plot_name: Channel 1
             steps:
-                - open:
-                    file: $(test_directory)/tmp/rigol_trace.csv
-                    x_start: $(scope_xor)
-                    x_step: $(scope_xinc)
+                - open: {data: trace}
+
+        - loop:
+            name: Acquisitions
+            iterator: 5
+            steps:
+
+                - scpi:
+                    name: Single acquisition
+                    instrument: scope
+                    steps:
+                        - write: ":SING"
+                        - query: {name: wait for the trace, cmd: ":TRIG:STAT?", until: STOP, timeout: 5}
+
+                - data:
+                    name: Trace data set
+                    data_name: trace
+                    steps:
+                        - open:
+                            file: $(test_directory)/tmp/rigol_trace.csv
+                            x_start: $(scope_xor)
+                            x_step: $(scope_xinc)
+
+                - scpi:
+                    name: Trace reading
+                    instrument: scope
+                    steps:
+                        - query:
+                            name: channel 1 samples
+                            cmd: ":WAV:DATA?"
+                            type: uint8
+                            offset: "<| -($(scope_yor) + $(scope_yref)) |>"
+                            scale: $(scope_yinc)
+                            store_data: trace.ch1
+
+                - sleep: {name: Time to look at the trace, timeout: 0.5}
 
         - scpi:
-            name: Trace acquisition
+            name: Measurement on the last trace
             instrument: scope
             steps:
-                - query:
-                    name: channel 1 samples
-                    cmd: ":WAV:DATA?"
-                    type: uint8
-                    offset: "<| -($(scope_yor) + $(scope_yref)) |>"
-                    scale: $(scope_yinc)
-                    store_data: trace.ch1
+                - query: {name: peak to peak voltage, cmd: ":MEAS:VPP? CHAN1", store_result: scope_vpp}
+
+        - check:
+            name: Valid measurement
+            doc: 9.9e37 is the answer of the oscilloscope to an invalid measurement.
+            values:
+                - <| $(scope_vpp) < 9e37 |>
 
         - data:
             name: Trace verdict
@@ -90,6 +104,15 @@ main:
                     compute: [min, max]
                     doc: Compared with the measurement of the oscilloscope.
                     process_result: "<| abs(($(result)['max'] - $(result)['min']) - $(scope_vpp)) <= 2 * $(scope_yinc) |>"
+
+        - plot:
+            name: Trace plot export
+            condition: <| not tm.text_mode() |>
+            execute_on_stop: True
+            plot_name: Channel 1
+            steps:
+                - export: $(test_directory)/tmp/rigol_trace.pdf
+                - close:
 
         - scpi:
             name: Restart the acquisition

@@ -15,6 +15,7 @@ from matplotlib.figure import Figure
 import numpy as np
 
 import matplotlib.dates as mdates
+from matplotlib.ticker import ScalarFormatter
 from datetime import datetime, timedelta, timezone
 
 import api.testium as tm
@@ -109,6 +110,10 @@ class DialogRealTimePlot(QMainWindow):
     ):
         super().__init__()
         self.lines = []
+        # Curves of the linked data sets: {"<set>.<column>": [line, xs, ys]}.
+        self.data_lines = {}
+        # A curve keeps its colour when its data set is opened again.
+        self.data_colors = {}
         self.name = name
         self.msg_queue = msg_queue
         self.msg_out = msg_out
@@ -222,6 +227,41 @@ class DialogRealTimePlot(QMainWindow):
 
             self.update_plot()
 
+        if command == "data_reset":
+            prefix = message["values"] + "."
+            for key in [k for k in self.data_lines if k.startswith(prefix)]:
+                line = self.data_lines.pop(key)[0]
+                self.data_colors[key] = line.get_color()
+                line.remove()
+            if self.ax.get_legend_handles_labels()[0]:
+                self.ax.legend()
+            elif self.ax.get_legend() is not None:
+                self.ax.get_legend().remove()
+            self.update_plot()
+
+        if command == "data_append":
+            values = message["values"]
+            if values["time_axis"]:
+                xs = [datetime.fromtimestamp(t) for t in values["x"]]
+            else:
+                xs = values["x"]
+                # A curve replaces the date axis of the window.
+                self.ax.xaxis.set_major_formatter(ScalarFormatter())
+            for column, ys in values["rows"].items():
+                key = values["set"] + "." + column
+                entry = self.data_lines.get(key)
+                if entry is None:
+                    (line,) = self.ax.plot(
+                        xs, ys, label=key, color=self.data_colors.get(key))
+                    self.data_lines[key] = [line, list(xs), list(ys)]
+                    self.ax.legend()
+                else:
+                    entry[1].extend(xs)
+                    entry[2].extend(ys)
+                    entry[0].set_xdata(entry[1])
+                    entry[0].set_ydata(entry[2])
+            self.update_plot()
+
         if command == "last_values":
             res = {}
             for _, curve in self.lines:
@@ -299,8 +339,10 @@ python_bin = {tm.gd("python_bin", "no python path defined")}"""
 class RuntimePlot:
     EXPORTS = [".pdf", ".csv"]
 
-    def __init__(self, name: str, log_path: str = None) -> None:
+    def __init__(self, name: str, log_path: str = None, datasets=None) -> None:
         self.name = name
+        # Names of the data sets drawn by this plot.
+        self.datasets = list(datasets or [])
         self.periodic = []
         self._log_path = ""
         if log_path:
@@ -357,6 +399,14 @@ class RuntimePlot:
 
     def add(self, dict_values):
         self.msg_queue_out.put({"command": "add", "values": dict_values})
+
+    def data_append(self, set_name, time_axis, x, rows):
+        """Rows added to a linked data set. x: epoch seconds if time_axis."""
+        self.msg_queue_out.put({"command": "data_append", "values": {
+            "set": set_name, "time_axis": time_axis, "x": x, "rows": rows}})
+
+    def data_reset(self, set_name):
+        self.msg_queue_out.put({"command": "data_reset", "values": set_name})
 
     def save(self, file_name):
         path = abs_path_from_file(file_name)

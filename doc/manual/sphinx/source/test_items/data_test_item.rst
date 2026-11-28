@@ -49,6 +49,9 @@ attributes.
 
 A data set is closed automatically at the end of the test run.
 
+In the GUI, a :ref:`plot<sec_plot_item>` can be linked to data sets: it
+draws their columns and follows the added rows.
+
 ``open`` action
 -------------------------
 

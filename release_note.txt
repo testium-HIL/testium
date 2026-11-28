@@ -12,6 +12,8 @@ version 0.8
 - New store_data attribute on every item: adds the result to a data set.
 - A data set is read with $(name), $(name.column) and tm.gd().
 - Scripts: tm.add_data adds values to a data set (Python, Lua, Tcl).
+- plot open: data links the plot to data sets. The plot follows the
+  rows added to them.
 
 version 0.7
 ==============

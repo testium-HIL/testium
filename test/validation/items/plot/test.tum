@@ -71,3 +71,86 @@
                 - close:
                     wait_dialog_exit: True
                     timeout: 2
+
+        - plot:
+            name: Open a plot linked to a data set not open yet
+            key: $(test)_PASS
+            plot_name: Linked series
+            steps:
+                - open: {data: plot_series}
+
+        - data:
+            name: Open the linked time series
+            key: $(test)_PASS
+            data_name: plot_series
+            steps:
+                - open:
+
+        - loop:
+            name: Rows drawn as they are added
+            iterator: 5
+            steps:
+                - data:
+                    name: Add a row to the linked series
+                    key: $(test)_PASS
+                    data_name: plot_series
+                    steps:
+                        - add: {a: $(loop_index), b: "<| $(loop_index) * 2 |>"}
+                - plot:
+                    name: Add a point of the plot itself
+                    key: $(test)_PASS
+                    plot_name: Linked series
+                    steps:
+                        - add: {direct: 3}
+                - sleep: {name: sleep between rows, timeout: 0.3}
+
+        - data:
+            name: Curve filled before its plot is open
+            key: $(test)_PASS
+            data_name: plot_curve
+            steps:
+                - open: {x_start: -1, x_step: 0.01}
+                - add: {y: "<| [((i % 50) - 25) / 25 for i in range(200)] |>"}
+
+        - plot:
+            name: Open a plot linked to two data sets
+            key: $(test)_PASS
+            plot_name: Linked curve
+            steps:
+                - open: {data: [plot_curve, plot_curve2]}
+
+        - data:
+            name: Second curve, then the first one again
+            key: $(test)_PASS
+            data_name: plot_curve2
+            steps:
+                - open: {x_start: -1, x_step: 0.02}
+                - add: {y: "<| [i / 100 for i in range(100)] |>"}
+
+        - data:
+            name: Open again clears the curve
+            key: $(test)_PASS
+            data_name: plot_curve
+            steps:
+                - open: {x_start: -1, x_step: 0.01}
+                - add: {y: "<| [-(((i % 50) - 25) / 25) for i in range(200)] |>"}
+
+        - sleep: {name: let the plots draw, timeout: 1}
+
+        - plot:
+            name: Export the linked series
+            execute_on_stop: True
+            key: $(test)_PASS
+            plot_name: Linked series
+            steps:
+                - export: $(validation_report_path)/plot_linked_series.pdf
+                - close:
+
+        - plot:
+            name: Export the linked curves
+            execute_on_stop: True
+            key: $(test)_PASS
+            plot_name: Linked curve
+            steps:
+                - export: $(validation_report_path)/plot_linked_curve.pdf
+                - close:
