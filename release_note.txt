@@ -16,6 +16,7 @@ version 0.8
   rows added to them.
 - py_func, lua_func, tcl_func: a large value passed to or returned by a
   function no longer blocks the test.
+- Test log: long lists and long texts are shortened.
 
 version 0.7
 ==============

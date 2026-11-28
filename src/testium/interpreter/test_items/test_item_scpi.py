@@ -16,6 +16,7 @@ from interpreter.test_items.test_result import TestValue
 from interpreter.utils.constants import TestItemType as cst
 from interpreter.utils.eval import to_bool_strict
 from interpreter.utils.param_decl import Param, ParamSet
+from interpreter.utils.shorten import short
 
 _INSTANCES = "scpi"
 _NEWLINES = {"lf": "\n", "crlf": "\r\n", "cr": "\r"}
@@ -24,8 +25,6 @@ _FLOAT_RE = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 # 'type' of a binary block query -> struct format of one sample.
 _BLOCK_TYPES = {"uint8": "B", "int8": "b", "uint16": "H", "int16": "h",
                 "float32": "f"}
-# Values shown in the log for a long list.
-_LOG_VALUES = 8
 # USB read size: with its 12-byte header a transfer fits in one 512-byte
 # packet. Some instruments (Rigol MSO2000A) time out on larger transfers.
 _USB_CHUNK = 500
@@ -122,7 +121,7 @@ class ScpiInstrument:
 
     def _log(self, direction, text):
         if not self.mute:
-            print(f"  | {direction} {text}")
+            print(f"  | {direction} {short(text)}")
 
     def write(self, cmd):
         self._log(">", cmd)
@@ -175,13 +174,6 @@ class ScpiInstrument:
                 f"({type(e).__name__}: {e}).")
         self._log("<", f"{len(values)} {name} values")
         return values
-
-
-def _short(values):
-    if len(values) <= _LOG_VALUES:
-        return str(values)
-    head = ", ".join(str(v) for v in values[:_LOG_VALUES])
-    return f"[{head}, ...] ({len(values)} values)"
 
 
 def _is_timeout(exc):
@@ -406,7 +398,7 @@ class TestItemScpiQuery(TestItemScpiAction):
             if scale != 1 or offset != 0:
                 values = [(v + offset) * scale for v in values]
             if not inst.mute:
-                print(f"  | = {_short(values)}")
+                print(f"  | = {short(values)}")
             return values
         if raw_until is None:
             return convert(inst.query(cmd, timeout))

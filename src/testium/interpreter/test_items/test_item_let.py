@@ -7,6 +7,7 @@ from interpreter.test_items.test_item import (TestItem, test_run)
 from interpreter.test_items.test_result import (TestResult, TestValue)
 from runtime.tum_except import ETUMSyntaxError, item_load_context
 import api.testium as tm
+from interpreter.utils.shorten import short
 from interpreter.utils.constants import TestItemType as cst
 from interpreter.utils.param_decl import Param, ParamSet, LIST
 
@@ -49,6 +50,6 @@ class TestItemLet(TestItem):
                 ev = self._prms.expanse(v)
                 tm.setgd(key, ev)
                 self.result.reported = {key: ev}
-                print('global value "{}" set to "{}"'.format(key, ev))
+                print('global value "{}" set to "{}"'.format(key, short(ev)))
 
         self.result.set(TestValue.SUCCESS, 'Variable set')

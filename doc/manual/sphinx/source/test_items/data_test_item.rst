@@ -187,5 +187,5 @@ Notes:
   action, the ``store_data`` attribute or ``tm.add_data``.
 * In a ``<| |>`` expression the list is copied as text. This is slow
   for a large data set: use ``stats`` or a script instead.
-* A script reads a data set with ``tm.gd("supply")``. The values are
-  then not printed in the test log, unlike values passed with ``param``.
+* A script reads a data set with ``tm.gd("supply")``.
+* In the test log, a long list or a long text is shortened.

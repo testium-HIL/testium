@@ -1,8 +1,8 @@
 import sys
 import traceback
 import time
-import pprint
 import textwrap
+from interpreter.utils.shorten import short_pformat
 
 from runtime.tum_except import ETUMSyntaxError, ETUMRuntimeError, item_load_context
 from interpreter.test_items.test_item import TestItem, test_run
@@ -96,7 +96,7 @@ class TestItemPyFunc(TestItem):
             param_list = self._prms.getParamFromList(self.params)
             pl = self._prms.expanse(param_list)
             print("Parameters list:")
-            print(textwrap.indent(pprint.pformat(pl), " |"))
+            print(textwrap.indent(short_pformat(pl), " |"))
 
             engine, persistent = self._get_engine()
 
@@ -125,7 +125,7 @@ python_bin = {tm.gd("python_bin", "no python path defined")}"""
                 reported_values = {**reported_values, "returned": res}
                 self.result.reported = ret[1]
                 print("Returned value:")
-                print(textwrap.indent(pprint.pformat(res), " |"))
+                print(textwrap.indent(short_pformat(res), " |"))
 
                 tm.setgd("pfn_" + self._name, res)
                 self.result.value = res
@@ -137,7 +137,7 @@ python_bin = {tm.gd("python_bin", "no python path defined")}"""
                     tm.print_warn(
                         "py_func debug setup failed (see the item message): "
                         "the function was not run and the test continues.")
-                tm.print_debug(textwrap.indent(pprint.pformat(ret), " |"))
+                tm.print_debug(textwrap.indent(short_pformat(ret), " |"))
 
             return
 
