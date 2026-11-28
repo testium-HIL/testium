@@ -98,19 +98,25 @@ class JsonRpcConnection:
     # ---------- Reception ----------
     def _recv_loop(self):
         buffer = b""
+        # Pieces of a message whose end is not received yet.
+        pieces = []
 
         try:
             self._event_ready.set()
             while self.running:
                 try:
-                    data = self.conn.recv(4096)
+                    data = self.conn.recv(65536)
                     if not data:
                         self.print_info("Connection closed")
                         break
                 except socket.timeout:
                     continue
                 else:
-                    buffer += data
+                    if b"\n" not in data:
+                        pieces.append(data)
+                        continue
+                    buffer = b"".join(pieces) + data
+                    pieces = []
 
                     while b"\n" in buffer:
                         line, buffer = buffer.split(b"\n", 1)
@@ -123,6 +129,9 @@ class JsonRpcConnection:
                                 self._dispatch(msg)
                             else:
                                 self.print_info(f"msg not dict ! = '{msg}'")
+
+                    if buffer:
+                        pieces.append(buffer)
 
         except (ConnectionResetError, OSError):
             self.print_info("Connection lost")
@@ -185,8 +194,19 @@ class JsonRpcConnection:
         msg = json.dumps(obj) + "\n"
         data = (msg).encode()
         self.print_info(f"sending : " + msg)
+        # The socket timeout serves the receive loop. A large message must
+        # not be cut by it: send by pieces and retry on timeout.
+        view = memoryview(data)
         with self.send_lock:
-            self.conn.sendall(data)
+            while len(view):
+                try:
+                    sent = self.conn.send(view)
+                except socket.timeout:
+                    if not self.running:
+                        raise ConnectionAbortedError(
+                            "connection closed while sending")
+                    continue
+                view = view[sent:]
 
     # ---------- Outgoing request ----------
     def call(self, method, params=None, timeout=3600.0):
