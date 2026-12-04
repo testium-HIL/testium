@@ -19,6 +19,10 @@ version 0.8
 - Test log: long lists and long texts are shortened.
 - main: the version attribute is written to the report header and to
   the main_version variable.
+- Scripts: tm.console_write, tm.console_writeln, tm.console_read and
+  tm.console_read_until use a console opened by a console item
+  (Python, Lua, Tcl).
+- Serial console: a fast stream that is not read uses less memory.
 - sqlite report: each item is written to the file as soon as it ends.
   The rows remain after an interrupted run, and the file can be read
   during the run.

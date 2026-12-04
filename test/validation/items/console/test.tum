@@ -376,3 +376,71 @@
     key: $(test)_PASS
     steps:
         - close: term
+
+- console:
+    name: Console for the script calls
+    console_name: script_term
+    key: $(test)_PASS
+    steps:
+        - open: {protocol: terminal, terminal_path: $(test_directory)}
+
+- py_func:
+    name: Console calls from Python
+    key: $(test)_PASS
+    file: $(test_path)$(psep)console_api.py
+    func_name: roundtrip
+    param: [script_term, from_python]
+    expected_result: [True, True, True]
+
+- py_func:
+    name: Console read_until timeout from Python
+    key: $(test)_PASS
+    file: $(test_path)$(psep)console_api.py
+    func_name: never
+    param: [script_term]
+    expected_result: False
+
+- py_func:
+    name: Console write from Python
+    key: $(test)_PASS
+    file: $(test_path)$(psep)console_api.py
+    func_name: write_only
+    param: [script_term, written_by_python]
+
+- console:
+    name: Text written by the script, read by the item
+    console_name: script_term
+    key: $(test)_PASS
+    steps:
+        - read_until: {expected: written_by_python, timeout: 5}
+
+- lua_func:
+    name: Console calls from Lua
+    key: $(test)_PASS
+    file: $(test_path)$(psep)console_api.lua
+    func_name: roundtrip
+    param: [script_term, from_lua]
+    expected_result: True
+
+- tcl_func:
+    name: Console calls from Tcl
+    key: $(test)_PASS
+    file: $(test_path)$(psep)console_api.tcl
+    func_name: roundtrip
+    param: [script_term, from_tcl]
+    expected_result: True
+
+- py_func:
+    name: Console call on a console that is not open (explicit failure)
+    key: $(test)_FAIL
+    file: $(test_path)$(psep)console_api.py
+    func_name: never
+    param: [no_such_console]
+
+- console:
+    name: Close the console of the script calls
+    console_name: script_term
+    execute_on_stop: True
+    key: $(test)_PASS
+    steps:
+        - close:

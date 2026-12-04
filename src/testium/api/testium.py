@@ -5,7 +5,8 @@ import textwrap
 from time import monotonic
 import interpreter.utils.globdict as globdict
 import interpreter.utils.dataset as dataset
-from runtime.tum_except import (ETUMSyntaxError, wrap_lines)
+from runtime.tum_except import (ETUMRuntimeError, ETUMSyntaxError,
+                                wrap_lines)
 
 ###############################################################################
 # Console helper functions
@@ -126,6 +127,75 @@ def add_plot_values(name: str, values: dict) -> None:
     if p is None:
         raise ETUMSyntaxError('plot with name "{}" was not found'.format(name))
     p.add(values)
+
+
+def _open_console(name):
+    cons = console(name)
+    if cons is None:
+        raise ETUMRuntimeError(
+            f"No console named '{name}' is open: open it with a 'console' "
+            "item before the call.")
+    return cons
+
+
+def console_write(name: str, text: str, mute: bool = False) -> None:
+    """
+    Function which writes a text to a console opened by a ``console`` item.
+
+    :param name: The ``console_name`` of the console.
+    :type name: str
+    :param text: The text to write.
+    :type text: str
+    :param mute: If True, the text is not written to the test log.
+    :type mute: bool
+    """
+    _open_console(name).write(str(text), mute=bool(mute))
+
+
+def console_writeln(name: str, text: str, mute: bool = False) -> None:
+    """
+    Same as ``console_write``, with the line ending of the console appended.
+    """
+    _open_console(name).writeln(str(text), mute=bool(mute))
+
+
+def console_read(name: str, mute: bool = False) -> str:
+    """
+    Function which returns the text received on a console since the last
+    read, without waiting.
+
+    :param name: The ``console_name`` of the console.
+    :type name: str
+    :param mute: If True, the text is not written to the test log.
+    :type mute: bool
+    :return: The received text. It can end in the middle of a line.
+    :rtype: str
+    """
+    return _open_console(name).read_nowait(mute=bool(mute)) or ""
+
+
+def console_read_until(name: str, expected, timeout: float,
+                       mute: bool = False, regex: bool = False) -> list:
+    """
+    Function which reads a console until an expected text is received.
+
+    :param name: The ``console_name`` of the console.
+    :type name: str
+    :param expected: The expected text, or a list of texts.
+    :param timeout: The time to wait, in seconds.
+    :type timeout: float
+    :param mute: If True, the text is not written to the test log.
+    :type mute: bool
+    :param regex: If True, ``expected`` is a regular expression.
+    :type regex: bool
+    :return: ``[found, text]``: ``found`` is False when the timeout
+        expired, ``text`` is the text read.
+    :rtype: list
+    """
+    status, text = _open_console(name).read_until(
+        expected, float(timeout), return_data=True, mute=bool(mute),
+        regex=bool(regex))
+    return [status == 0, text]
 
 
 def add_data(name: str, values: dict) -> None:

@@ -56,6 +56,43 @@ Add values to an open :ref:`data set<sec_data_test_item>`:
 * The function is also available in Lua (``tm.add_data``) and in Tcl
   (``tm::add_data``, with a ``tm::dict`` of columns).
 
+Console helper functions
+------------------------
+
+Write to and read from a console opened by a
+:ref:`console<sec_console_test_item>` item, by its ``console_name``:
+
+.. code-block:: python
+
+    tm.console_writeln("dut", "version")
+    found, text = tm.console_read_until("dut", "OK", 5)
+    text = tm.console_read("dut")
+
+* ``tm.console_write(name, text, mute)`` writes the text.
+  ``tm.console_writeln`` appends the line ending of the console.
+* ``tm.console_read_until(name, expected, timeout, mute, regex)`` reads
+  until the expected text is received. It returns ``[found, text]``:
+  ``found`` is ``False`` when the timeout expired, ``text`` is the text
+  read. ``expected`` and ``regex`` are those of the ``read_until`` action.
+* ``tm.console_read(name, mute)`` returns the text received since the
+  last read, without waiting. The text can end in the middle of a line.
+* ``mute`` and ``regex`` are optional and ``False`` by default. With
+  ``mute``, the text is not written to the test log.
+* The console must be open. Otherwise the call raises an error.
+* A stop request does not interrupt ``tm.console_read_until``: it ends
+  at its timeout.
+* Do not read the same console from a script and from an item at the
+  same time, in a ``parallel`` item.
+* The functions are also available in Lua (``tm.console_read``) and in
+  Tcl (``tm::console_read name ?mute?``).
+
+.. code-block:: python
+    :caption: a stream of lines read from a script and added to a data set
+
+    def read_samples(console, data_set):
+        for line in tm.console_read(console, True).splitlines():
+            tm.add_data(data_set, {"level": float(line)})
+
 Console and plot **lifecycle** management (``add_console``, ``remove_console``,
 ``console``, ``add_plot``, ``remove_plot``, ``plot``) is performed by the
 ``console`` and ``plot`` test items themselves, not from user ``py_func``

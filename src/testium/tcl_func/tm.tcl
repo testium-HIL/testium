@@ -62,3 +62,29 @@ proc ::tm::add_data {name values} {
     ::tmrpc::call add_data [::tmjson::encode_list [::list [::tm::str $name] $values]]
     return
 }
+
+# ---------- Consoles ----------
+
+proc ::tm::console_write {name text {mute 0}} {
+    ::tmrpc::call console_write [::tmjson::encode_list \
+        [::list [::tm::str $name] [::tm::str $text] [::tm::bool $mute]]]
+    return
+}
+
+proc ::tm::console_writeln {name text {mute 0}} {
+    ::tmrpc::call console_writeln [::tmjson::encode_list \
+        [::list [::tm::str $name] [::tm::str $text] [::tm::bool $mute]]]
+    return
+}
+
+proc ::tm::console_read {name {mute 0}} {
+    return [::tmrpc::call console_read [::tmjson::encode_list \
+        [::list [::tm::str $name] [::tm::bool $mute]]]]
+}
+
+# Returns the list {found text}.
+proc ::tm::console_read_until {name expected timeout {mute 0} {regex 0}} {
+    return [::tmrpc::call console_read_until [::tmjson::encode_list \
+        [::list [::tm::str $name] [::tm::str $expected] $timeout \
+            [::tm::bool $mute] [::tm::bool $regex]]]]
+}
