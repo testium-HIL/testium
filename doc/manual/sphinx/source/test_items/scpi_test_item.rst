@@ -70,7 +70,7 @@ Parameters:
 The address selects the transport:
 
 .. table:: VISA addresses
-    :widths: 45, 55
+    :widths: 60, 40
 
     +-------------------------------------------+----------------------------+
     | **Address**                               | **Transport**              |
