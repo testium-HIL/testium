@@ -30,6 +30,18 @@ The example below shows a basic implementation of the TUM description file:
                     - test_item:
                         name: test_3
 
+The optional ``version`` attribute of ``main`` gives the version of the test:
+
+.. code-block:: yaml
+
+    main:
+        name: Test example
+        version: "1.4"
+        steps:
+            [...]
+
+* The value is written to the report header, with the ``main_version`` key.
+* It is readable during the test run with ``$(main_version)``.
 
 .. _sec_configuration_files:
 
@@ -141,6 +153,7 @@ library API (see :ref:`helper library<sec_python_helper_library>`)
 * ``testium_path``: the directory of the *testium* installation,
 * ``config_files``: the list of the configuration files loaded for this
   test (see :ref:`configuration files<sec_configuration_files>`),
+* ``main_version``: the ``version`` attribute of ``main``, when set,
 * ``test_version``: the git revision of the test directory (a
   ``Warning`` string when the directory is not under version control),
 * ``test_modifs``: the modified and untracked files of the test directory

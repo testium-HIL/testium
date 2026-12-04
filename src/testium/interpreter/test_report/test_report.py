@@ -450,7 +450,7 @@ class TestReport:
             try:
                 for k, v in header.items():
                     self._con.execute(
-                        "INSERT INTO header VALUES('{}', '{}')".format(k, v))
+                        "INSERT INTO header VALUES(?, ?)", (k, str(v)))
                 self._con.commit()
 
                 # stop stdout interception thread
@@ -473,7 +473,7 @@ class TestReport:
                                                               TEST_REPORT_FILE_REV))
         for k, v in header.items():
             self._con.execute(
-                "INSERT INTO header VALUES('{}', '{}')".format(k, v))
+                "INSERT INTO header VALUES(?, ?)", (k, str(v)))
 
     @tr_procedure
     def createTestTable(self):

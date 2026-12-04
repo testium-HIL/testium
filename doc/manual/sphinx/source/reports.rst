@@ -330,8 +330,9 @@ plugins receive a temporary copy. It holds two tables.
 
 ``header``: one ``(key TEXT, value TEXT)`` row per run property:
 ``report_version``, ``test_file``, ``test_name``, ``test_result``,
-``test_revision``, ``testium_version``, ``testrun_date``,
-``testrun_time``, ``test_duration``.
+``test_revision``, ``main_version``, ``testium_version``,
+``testrun_date``, ``testrun_time``, ``test_duration``.
+``main_version`` is present when ``main`` has a ``version``.
 
 ``tests``: one row per executed test item, 12 columns:
 

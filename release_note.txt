@@ -17,6 +17,8 @@ version 0.8
 - py_func, lua_func, tcl_func: a large value passed to or returned by a
   function no longer blocks the test.
 - Test log: long lists and long texts are shortened.
+- main: the version attribute is written to the report header and to
+  the main_version variable.
 
 version 0.7
 ==============

@@ -93,6 +93,7 @@ DB_TEST_FILE = "test_file"
 DB_TEST_SET_NAME = "test_name"
 DB_TEST_SET_RESULT = "test_result"
 DB_TEST_REVISION = "test_revision"
+DB_MAIN_VERSION = "main_version"
 DB_SEQUENCER_VERSION = "testium_version"
 DB_TESTRUN_DATE = "testrun_date"
 DB_TESTRUN_TIME = "testrun_time"
@@ -104,6 +105,7 @@ DB_HEADER_FIELDS = [
     DB_TEST_SET_NAME,
     DB_TEST_SET_RESULT,
     DB_TEST_REVISION,
+    DB_MAIN_VERSION,
     DB_SEQUENCER_VERSION,
     DB_TESTRUN_DATE,
     DB_TESTRUN_TIME,

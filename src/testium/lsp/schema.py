@@ -178,6 +178,11 @@ def dump_jsonschema():
     # the strict array shape.
     main_props = {p.name: p.to_jsonschema() for p in COMMON_PARAMS}
     main_props["steps"] = {"$ref": "#/$defs/_steps"}
+    main_props["version"] = {
+        "description": "Version of the test, written to the report header "
+                       "and to the main_version variable.",
+        "type": ["string", "number"],
+    }
     defs["_main"] = {
         "type": "object",
         "description": "Top-level test container",
