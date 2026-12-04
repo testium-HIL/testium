@@ -91,6 +91,9 @@ to read and write the testium global dictionary of the test process. Values stor
 this way are accessible from any subsequent test item without requiring a shared
 subprocess.
 
+The ``tm`` module also gives access to the data sets and to the consoles.
+See the :ref:`helper library<sec_python_helper_library>`.
+
 .. code-block:: lua
     :caption: sharing a value via the global dictionary
 
