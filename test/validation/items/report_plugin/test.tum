@@ -1,3 +1,18 @@
+- sleep:
+    name: Row written during the run
+    key: $(test)_PASS
+    timeout: 0.1
+
+- py_func:
+    name: Report row readable by another process during the run
+    file: $(test_path)$(psep)file_check.py
+    func_name: report_has_row
+    key: $(test)_PASS
+    param:
+        - $(validation_report_path)$(validation_report_file).sqlite
+        - Row written during the run
+    expected_result: True
+
 - report:
     name: Unknown exporter is skipped (must pass)
     key: $(test)_PASS

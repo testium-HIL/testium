@@ -88,7 +88,8 @@ All dialog items (`dialog_image`, `dialog_question`, `dialog_references`, `dialo
 ### Report threading
 `src/testium/interpreter/test_report/test_report.py` — SQLite report with thread-safe writes:
 - `sqlite3.connect(..., check_same_thread=False)`
-- `self._lock = threading.Lock()` guards the SQLite `INSERT` only.
+- `self._lock = threading.Lock()` guards the SQLite `INSERT` and its `commit` only.
+- Each row is committed at once. A file report runs in WAL mode with `synchronous=NORMAL`: a commit per row costs 19 ms with the default journal on the development disk (btrfs), 0.04 ms in WAL. `close()` switches back to `journal_mode=DELETE`, so the finished file is standalone. `_merge_wal()` does the same on the report left by an interrupted run before it is renamed, and fails if another process still holds it.
 - Per-item log capture (`stdio_redir.read()`) is naturally race-free thanks to per-thread buffers (see `StdoutProxy`).
 
 ### Thread-aware stdout (`StdoutProxy`)
