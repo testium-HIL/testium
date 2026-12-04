@@ -23,6 +23,8 @@ version 0.8
   tm.console_read_until use a console opened by a console item
   (Python, Lua, Tcl).
 - Serial console: a fast stream that is not read uses less memory.
+- Sandbox: a script started right after the end of the previous one
+  is no longer refused.
 - sqlite report: each item is written to the file as soon as it ends.
   The rows remain after an interrupted run, and the file can be read
   during the run.
