@@ -19,6 +19,7 @@ class ReportExportHTML(Exporter):
         'test_name': 'Test name',
         'testrun_date': 'Date of the test',
         'testrun_time': 'Time of the test',
+        'main_version': 'Test version',
         'test_revision': 'Git revision of the test',
         'report_version': 'Report tool version',
     }

@@ -1,0 +1,326 @@
+- data:
+    name: Add before open (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: 1}
+
+- data:
+    name: Statistics before open (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - stats:
+
+- data:
+    name: Open a time series with a file
+    key: $(test)_PASS
+    data_name: series
+    steps:
+        - open: {file: $(data_csv)}
+
+- loop:
+    name: Add one row per iteration
+    key: $(test)_PASS
+    iterator: 4
+    steps:
+        - data:
+            name: Add a row
+            key: $(test)_PASS
+            data_name: series
+            steps:
+                - add: {v: "<| $(loop_index) * 2 |>", w: 10}
+        - sleep: {name: Row spacing, timeout: 0.05}
+
+- py_func:
+    name: File complete before the end of the run
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: csv_lines
+    param: [$(data_csv)]
+    process_result: "<| len($(result)) == 5 and $(result)[0] == 'x;v;w' |>"
+
+- data:
+    name: Statistics
+    key: $(test)_PASS
+    data_name: series
+    steps:
+        - stats: {name: one, column: v, compute: max, expected_result: 6.0}
+        - stats: {name: count, column: v, compute: count, expected_result: 4}
+        - stats:
+            name: list
+            column: v
+            compute: [min, sum, mean, first, last]
+            process_result: "<| $(result) == {'min': 0.0, 'sum': 12.0, 'mean': 3.0, 'first': 0.0, 'last': 6.0} |>"
+        - stats:
+            name: all of one column
+            column: w
+            process_result: "<| $(result)['std'] == 0.0 and sorted($(result)) == sorted(['count', 'sum', 'min', 'max', 'mean', 'std', 'first', 'last']) |>"
+        - stats:
+            name: every column
+            compute: max
+            process_result: "<| $(result) == {'v': 6.0, 'w': 10.0} |>"
+
+- data:
+    name: Unknown statistic (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - stats: {column: v, compute: median}
+
+- data:
+    name: Unknown column (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - stats: {column: nope, compute: max}
+
+- data:
+    name: Other columns (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: 1}
+
+- data:
+    name: Columns of different lengths (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: [1, 2], w: [1, 2, 3]}
+
+- data:
+    name: Not a number (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: text, w: 1}
+
+- data:
+    name: Not a finite number (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: "<| float('nan') |>", w: 1}
+
+- data:
+    name: Infinity (explicit failure)
+    key: $(test)_FAIL
+    data_name: series
+    steps:
+        - add: {v: "<| float('inf') |>", w: 1}
+
+- check:
+    name: Read the data set as a variable
+    key: $(test)_PASS
+    values:
+        - <| $(series.v) == [0.0, 2.0, 4.0, 6.0] |>
+        - <| max($(series.v)[1:3]) == 4.0 |>
+        - <| len($(series.x)) == 4 and $(series.x)[0] == 0.0 and $(series.x)[3] > $(series.x)[0] |>
+        - <| sorted($(series)) == ['v', 'w', 'x'] |>
+
+- py_func:
+    name: Read the data set from a script
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: read_set
+    param: [series]
+    expected_result: [4, 12.0, 6.0]
+
+- py_func:
+    name: Pass a column as a parameter
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: total
+    param: [$(series.v)]
+    expected_result: 12.0
+
+- data:
+    name: Derived data set with explicit x
+    key: $(test)_PASS
+    data_name: derived
+    steps:
+        - open:
+        - add:
+            x: $(series.x)
+            p: "<| [v * w for v, w in zip($(series.v), $(series.w))] |>"
+        - stats: {column: p, compute: max, expected_result: 60.0}
+
+- check:
+    name: Derived data set keeps the abscissas
+    key: $(test)_PASS
+    values:
+        - <| $(derived.x) == $(series.x) |>
+
+- data:
+    name: x of a different length (explicit failure)
+    key: $(test)_FAIL
+    data_name: derived
+    steps:
+        - add: {x: [1, 2], p: [1, 2, 3]}
+
+- data:
+    name: x missing on a data set with explicit x (explicit failure)
+    key: $(test)_FAIL
+    data_name: derived
+    steps:
+        - add: {p: 1}
+
+- data:
+    name: Curve with regular abscissas
+    key: $(test)_PASS
+    data_name: curve
+    steps:
+        - open: {x_start: -1, x_step: 0.5}
+        - add: {y: [1, 2, 3]}
+        - add: {y: [4]}
+
+- check:
+    name: Curve abscissas
+    key: $(test)_PASS
+    values:
+        - <| $(curve.x) == [-1.0, -0.5, 0.0, 0.5] |>
+        - <| $(curve.y) == [1.0, 2.0, 3.0, 4.0] |>
+
+- data:
+    name: List without abscissas is indexed
+    key: $(test)_PASS
+    data_name: indexed
+    steps:
+        - open:
+        - add: {y: [5, 6, 7]}
+        - stats: {name: last x, column: x, compute: last, expected_result: 2.0}
+
+- data:
+    name: Open again empties the data set
+    key: $(test)_PASS
+    data_name: indexed
+    steps:
+        - open:
+        - stats: {column: x, compute: count, expected_result: 0}
+
+- data:
+    name: Open the store_data targets
+    key: $(test)_PASS
+    data_name: stored
+    steps:
+        - open:
+
+- py_func:
+    name: store_data of a value
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: echo
+    param: [2.5]
+    store_data: stored.v
+
+- py_func:
+    name: store_data after a process_result
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: echo
+    param: [3]
+    process_result: "<| $(result) * 1000 |>"
+    store_data: stored.v
+
+- py_func:
+    name: store_data of a list
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: echo
+    param: [[1, 2]]
+    store_data: stored.v
+
+- check:
+    name: Stored values
+    key: $(test)_PASS
+    values:
+        - <| $(stored.v) == [2.5, 3000.0, 1.0, 2.0] |>
+
+- py_func:
+    name: store_data of a boolean (explicit failure)
+    key: $(test)_FAIL
+    file: $(test_path)$(psep)data.py
+    func_name: echo
+    param: [3]
+    process_result: "<| $(result) > 1 |>"
+    store_data: stored.v
+
+- py_func:
+    name: store_data without a column (explicit failure)
+    key: $(test)_FAIL
+    file: $(test_path)$(psep)data.py
+    func_name: echo
+    param: [3]
+    store_data: stored
+
+- py_func:
+    name: store_data in a data set that is not open (explicit failure)
+    key: $(test)_FAIL
+    file: $(test_path)$(psep)data.py
+    func_name: echo
+    param: [3]
+    store_data: nowhere.v
+
+- sleep:
+    name: store_data on an item without value (explicit failure)
+    key: $(test)_FAIL
+    timeout: 0.01
+    store_data: stored.v
+
+- data:
+    name: Open the script targets
+    key: $(test)_PASS
+    data_name: from_py
+    steps:
+        - open:
+
+- data:
+    name: Open the Lua target
+    key: $(test)_PASS
+    data_name: from_lua
+    steps:
+        - open:
+
+- data:
+    name: Open the Tcl target
+    key: $(test)_PASS
+    data_name: from_tcl
+    steps:
+        - open:
+
+- py_func:
+    name: add_data from Python
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.py
+    func_name: add_rows
+    param: [from_py]
+    expected_result: [1.5, 2.5, 3.5]
+
+- lua_func:
+    name: add_data from Lua
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.lua
+    func_name: add_rows
+    param: [from_lua]
+
+- tcl_func:
+    name: add_data from Tcl
+    key: $(test)_PASS
+    file: $(test_path)$(psep)data.tcl
+    func_name: add_rows
+    param: [from_tcl]
+
+- check:
+    name: Values added by the scripts
+    key: $(test)_PASS
+    values:
+        - <| $(from_lua.v) == [1.5, 2.5, 3.5] |>
+        - <| $(from_tcl.v) == [1.5, 2.5, 3.5] |>
+
+- py_func:
+    name: add_data in a data set that is not open (explicit failure)
+    key: $(test)_FAIL
+    file: $(test_path)$(psep)data.py
+    func_name: add_rows
+    param: [nowhere]

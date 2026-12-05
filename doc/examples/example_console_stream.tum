@@ -1,0 +1,92 @@
+main:
+    name: Example of a device stream read from a script (Linux)
+    version: 0.1
+    steps:
+
+        - let:
+            name: Port and rate of the simulated device
+            values:
+                - stream_port: $(test_directory)/tmp/stream_port
+                - stream_rate: 100
+
+        - console:
+            name: Start the simulated device
+            console_name: device_sim
+            steps:
+                - open: {protocol: terminal}
+                - writeln: '"$(python_bin)" $(test_directory)/dummy/stream_device.py $(stream_port) $(stream_rate)'
+                - read_until: {expected: ready, timeout: 10}
+
+        - console:
+            name: Open the device port
+            console_name: device
+            steps:
+                - open:
+                    protocol: serial
+                    serial_port: $(stream_port)
+                    serial_baudrate: 115200
+
+        - data:
+            name: Samples data set
+            data_name: accel
+            steps:
+                - open: {file: $(test_directory)/tmp/accel.csv}
+
+        - plot:
+            name: Samples plot
+            condition: <| not tm.text_mode() |>
+            plot_name: Acceleration
+            steps:
+                - open: {data: accel}
+
+        - loop:
+            name: Acquisition
+            iterator: 10
+            steps:
+                - sleep: {name: Wait, timeout: 0.5}
+                - py_func:
+                    name: Read the samples
+                    file: $(test_directory)/dummy/stream.py
+                    func_name: read_samples
+                    context_id: stream
+                    param: [device, accel]
+                    process_result: "<| $(result) > 0 |>"
+
+        - data:
+            name: Samples verdict
+            data_name: accel
+            steps:
+                - stats: {name: number of samples, column: ax, compute: count, process_result: "<| $(result) > 400 |>"}
+                - stats:
+                    name: amplitude
+                    column: ax
+                    compute: [min, max]
+                    process_result: "<| $(result)['min'] < -0.9 and $(result)['max'] > 0.9 |>"
+
+        - check:
+            name: No sample lost
+            doc: The time of the samples increases by one period at each row.
+            values:
+                - "<| all(abs(b - a - 1 / $(stream_rate)) < 1e-6 for a, b in zip($(accel.x), $(accel.x)[1:])) |>"
+
+        - plot:
+            name: Close the plot
+            condition: <| not tm.text_mode() |>
+            execute_on_stop: True
+            plot_name: Acceleration
+            steps:
+                - close:
+
+        - console:
+            name: Close the device port
+            console_name: device
+            execute_on_stop: True
+            steps:
+                - close:
+
+        - console:
+            name: Stop the simulated device
+            console_name: device_sim
+            execute_on_stop: True
+            steps:
+                - close:

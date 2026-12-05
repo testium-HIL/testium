@@ -130,6 +130,9 @@ any later test item.
 ``tm::gd <name> <default>`` returns the default value when the variable
 does not exist.
 
+The ``tm`` commands also give access to the data sets and to the consoles.
+See the :ref:`helper library<sec_python_helper_library>`.
+
 When ``context_id`` is set, all ``tcl_func`` items with the same identifier
 reuse the same persistent process. Tcl global variables are then kept
 between calls. The script is loaded again before each call: a variable

@@ -5,6 +5,11 @@ local SUPPORTED_API = {
     "gd",
     "setgd",
     "delgd",
+    "add_data",
+    "console_write",
+    "console_writeln",
+    "console_read",
+    "console_read_until",
 }
 
 -- underlying function

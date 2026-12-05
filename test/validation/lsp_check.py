@@ -27,6 +27,7 @@ EXPECTED_ACTIONS = {
     "json_rpc": ("open", "close", "query", "receive"),
     "scpi": ("open", "close", "write", "query", "reset", "identify",
              "errors"),
+    "data": ("open", "add", "stats"),
 }
 
 

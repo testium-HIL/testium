@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:testium:tum-schema:0.7",
+  "$id": "urn:testium:tum-schema:0.8",
   "title": "testium TUM file",
   "type": "object",
   "additionalProperties": false,
@@ -52,6 +52,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -113,6 +116,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -172,6 +178,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -297,6 +306,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -376,6 +388,9 @@
             "store_result": {
               "description": "Global-dict key in which to store the test result."
             },
+            "store_data": {
+              "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+            },
             "expected_result": {
               "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
             },
@@ -441,6 +456,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -526,6 +544,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -582,6 +603,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -654,6 +678,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -720,6 +747,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -788,6 +818,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -844,6 +877,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -902,6 +938,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -923,6 +962,9 @@
         },
         "log_path": {
           "description": "Optional file to which the plot data are appended."
+        },
+        "data": {
+          "description": "Name, or list of names, of the data sets drawn by the plot. The plot is updated each time rows are added."
         }
       }
     },
@@ -954,6 +996,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1012,6 +1057,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1089,6 +1137,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1141,6 +1192,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1223,6 +1277,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1272,6 +1329,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1336,6 +1396,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1395,6 +1458,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1452,6 +1518,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1508,6 +1577,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1571,6 +1643,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1629,6 +1704,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1689,6 +1767,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1752,6 +1833,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1819,6 +1903,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -1885,6 +1972,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -1973,6 +2063,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -2043,6 +2136,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -2101,6 +2197,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -2204,6 +2303,9 @@
             "store_result": {
               "description": "Global-dict key in which to store the test result."
             },
+            "store_data": {
+              "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+            },
             "expected_result": {
               "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
             },
@@ -2269,6 +2371,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -2329,6 +2434,9 @@
             },
             "store_result": {
               "description": "Global-dict key in which to store the test result."
+            },
+            "store_data": {
+              "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
             },
             "expected_result": {
               "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -2399,6 +2507,9 @@
             "store_result": {
               "description": "Global-dict key in which to store the test result."
             },
+            "store_data": {
+              "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+            },
             "expected_result": {
               "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
             },
@@ -2430,6 +2541,17 @@
             "period": {
               "description": "Seconds between two queries when 'until' is set.",
               "default": 0.2
+            },
+            "type": {
+              "description": "If set, the answer is read as a binary block of samples of this type: uint8, int8, uint16, int16 or float32, with an optional '_be' suffix for big-endian. The result is the list of values."
+            },
+            "scale": {
+              "description": "With 'type': value = (sample + offset) * scale.",
+              "default": 1
+            },
+            "offset": {
+              "description": "With 'type': value = (sample + offset) * scale.",
+              "default": 0
             }
           },
           "required": [
@@ -2466,6 +2588,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -2520,6 +2645,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -2573,6 +2701,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -2625,6 +2756,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -2689,6 +2823,205 @@
         "instrument"
       ]
     },
+    "data_open": {
+      "type": "object",
+      "description": "open",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "description": "Children (for container items).",
+          "type": "array"
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "file": {
+          "description": "CSV file filled as the rows are added. Without it the data set stays in memory."
+        },
+        "x_start": {
+          "description": "Abscissa of the first row, for evenly spaced rows."
+        },
+        "x_step": {
+          "description": "Abscissa step between two rows, for evenly spaced rows."
+        }
+      }
+    },
+    "data_add": {
+      "description": "add"
+    },
+    "data_stats": {
+      "type": "object",
+      "description": "stats",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "description": "Children (for container items).",
+          "type": "array"
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "column": {
+          "description": "Column to compute on. Default: every column."
+        },
+        "compute": {
+          "description": "Statistic name, or list of names, among count, sum, min, max, mean, std, first, last. Default: all of them."
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "Data",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Display name shown in the GUI tree and reports."
+        },
+        "doc": {
+          "description": "Free-form documentation; surfaced in tooltips."
+        },
+        "skipped": {
+          "description": "Boolean or <| |> expression; if true the step is skipped. Static: evaluated at load time."
+        },
+        "key": {
+          "description": "Report key used to classify the result (typically <test>_PASS or <test>_FAIL)."
+        },
+        "stop_on_failure": {
+          "description": "Boolean or <| |> expression; if true, abort the surrounding container on failure."
+        },
+        "execute_on_stop": {
+          "description": "Boolean or <| |> expression; if true, run this step even when its container is being stopped (cleanup)."
+        },
+        "process_result": {
+          "description": "<| |> expression containing $(result), applied to the test result."
+        },
+        "store_result": {
+          "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
+        "expected_result": {
+          "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
+        },
+        "no_fail": {
+          "description": "Boolean or <| |> expression; if true, never report a FAILURE for this step."
+        },
+        "report": {
+          "description": "Per-step reporting override."
+        },
+        "condition": {
+          "description": "Boolean or <| |> expression gating each run; false \u21d2 the step is skipped."
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "open": {
+                "$ref": "#/$defs/data_open"
+              },
+              "add": {
+                "$ref": "#/$defs/data_add"
+              },
+              "stats": {
+                "$ref": "#/$defs/data_stats"
+              }
+            }
+          }
+        },
+        "seq_filename": {
+          "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "data_name": {
+          "description": "Identifier of the data set, shared by every data item using it."
+        }
+      },
+      "required": [
+        "data_name"
+      ]
+    },
     "parallel": {
       "type": "object",
       "description": "Parallel",
@@ -2717,6 +3050,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -2782,6 +3118,9 @@
         },
         "store_result": {
           "description": "Global-dict key in which to store the test result."
+        },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
         },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
@@ -2886,6 +3225,9 @@
         "scpi": {
           "$ref": "#/$defs/scpi"
         },
+        "data": {
+          "$ref": "#/$defs/data"
+        },
         "parallel": {
           "$ref": "#/$defs/parallel"
         },
@@ -2932,6 +3274,9 @@
         "store_result": {
           "description": "Global-dict key in which to store the test result."
         },
+        "store_data": {
+          "description": "'<data set>.<column>' to which the test result is added. The data set must be open."
+        },
         "expected_result": {
           "description": "Expected outcome, compared literally; a <| |> expression is evaluated first."
         },
@@ -2949,6 +3294,13 @@
         },
         "seq_filename": {
           "description": "(internal) source .tum file of this step; injected by the loader."
+        },
+        "version": {
+          "description": "Version of the test, written to the report header and to the main_version variable.",
+          "type": [
+            "string",
+            "number"
+          ]
         }
       }
     }

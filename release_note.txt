@@ -1,28 +1,25 @@
 version 0.8
 ==============
-- New scpi item: sends SCPI commands to an instrument through its VISA
-  address (LAN, USB, serial port, GPIB). Actions: open, close, write,
-  query, reset, identify, errors.
-- scpi query: the answer is converted to a number or a list. With
-  until, the query is repeated until the expected answer is read.
+- The new scpi item sends SCPI commands to a measurement instrument.
+- The new data item records numbers in a data set and in a CSV file.
+- Any item can add its result to a data set with store_data.
+- A plot can follow a data set.
+- Scripts can add values to a data set and use the consoles of the test.
+- The version of main is written to the report.
+- The sqlite report is written during the run, item by item.
+- Long values are shortened in the test log.
+- A large value exchanged with a script no longer blocks the test.
+- The sandbox no longer refuses a script started just after another.
 
 version 0.7
 ==============
-- New tcl_func item: calls a function of a Tcl script (Tcl 8.6 or later,
-  no Tcl package needed). Result in tfn_<name>.
-- Preferences: Tcl interpreter path.
-- GUI: Sandbox panel. Runs Python, Lua or Tcl scripts against the
-  loaded test, also in the process of a context_id while the run is
-  paused. Script files can be opened and saved. Syntax highlighting
-  and completion.
-- GUI: "Send to sandbox" in the context menu of the function items.
-- GUI: the panel buttons of the toolbar are grouped under one Panels
-  button, with the Sandbox panel added. Moved to a side or to the
-  bottom, the bar shows one button per panel.
-- run: the sub-test path is passed as an absolute path. A relative path
-  is resolved from the test directory first.
-- Batch: a test file that cannot be found ends with its error message
-  only.
+- The new tcl_func item calls a function of a Tcl script.
+- The preferences have a path for the Tcl interpreter.
+- The new Sandbox panel runs Python, Lua or Tcl scripts on the loaded test.
+- A function item can be sent to the sandbox from its context menu.
+- The panel buttons of the toolbar are grouped under one Panels button.
+- A relative path of the run item starts from the test directory.
+- In batch mode, a missing test file gives a short error message.
 
 version 0.6.2
 ==============

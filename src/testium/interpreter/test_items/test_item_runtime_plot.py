@@ -13,6 +13,29 @@ from interpreter.utils.constants import TestItemType as cst
 from interpreter.utils.eval import unwrap_expression
 from interpreter.utils.duration import parse_duration
 from interpreter.utils.param_decl import Param, ParamSet, LIST
+from interpreter.utils import dataset
+
+
+def _plot_x(ds, x):
+    """Abscissas sent to a plot: epoch seconds for a time series."""
+    if not ds.time_axis:
+        return list(x)
+    t0 = ds.date0.timestamp()
+    return [t0 + v for v in x]
+
+
+def _on_data(event, ds, x, rows):
+    """Data set listener: forward the change to the plots linked to it."""
+    for plot in tm.gd("plot_instances", []) or []:
+        if ds.name not in getattr(plot, "datasets", ()):
+            continue
+        if event == "reset":
+            plot.data_reset(ds.name)
+        else:
+            plot.data_append(ds.name, ds.time_axis, _plot_x(ds, x), rows)
+
+
+dataset.add_listener(_on_data)
 
 
 class TestItemPlotAction(TestItemAction):
@@ -27,6 +50,9 @@ class TestItemPlotActionOpen(TestItemPlotAction):
     PARAMS = ParamSet(
         Param("log_path", default=None,
               doc="Optional file to which the plot data are appended."),
+        Param("data", default=None,
+              doc="Name, or list of names, of the data sets drawn by the "
+                  "plot. The plot is updated each time rows are added."),
     )
 
     def __init__(
@@ -42,6 +68,7 @@ class TestItemPlotActionOpen(TestItemPlotAction):
         )
 
         self._log_path = self._prms.getParam("log_path", None, required=False)
+        self._data = self._prms.getParam("data", None, required=False)
 
     @test_run
     def execute(self):
@@ -51,8 +78,21 @@ class TestItemPlotActionOpen(TestItemPlotAction):
             from interpreter.test_items.test_item_dialog_base import require_qt
             require_qt()
             runtime_plot = importlib.import_module("api.runtime_plot")
-            gr = runtime_plot.RuntimePlot(gname, lpath)
+            names = self._prms.expanse(self._data)
+            if names is None:
+                names = []
+            elif not isinstance(names, (list, tuple)):
+                names = [names]
+            names = [str(n) for n in names]
+            gr = runtime_plot.RuntimePlot(gname, lpath, names)
             tm.add_plot(gr)
+            # Rows already in the data sets.
+            for name in names:
+                ds = dataset.find(name)
+                if ds is not None and ds.x:
+                    content = ds.as_dict()
+                    x = content.pop(dataset.X)
+                    gr.data_append(name, ds.time_axis, _plot_x(ds, x), content)
 
         except Exception as e:
             self.result.set(

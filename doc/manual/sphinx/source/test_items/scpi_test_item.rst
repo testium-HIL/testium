@@ -70,7 +70,7 @@ Parameters:
 The address selects the transport:
 
 .. table:: VISA addresses
-    :widths: 45, 55
+    :widths: 60, 40
 
     +-------------------------------------------+----------------------------+
     | **Address**                               | **Transport**              |
@@ -145,6 +145,9 @@ Parameters:
   value. The action fails if the value is not read before the ``timeout``.
 * ``period``: time between two queries when ``until`` is set, in seconds.
   Default: 0.2.
+* ``type``: if set, the answer is read as a binary block. See
+  :ref:`binary blocks<sec_scpi_block>`.
+* ``scale`` and ``offset``: applied to the values of a binary block.
 
 The answer is the result of the action. It is converted as follows:
 
@@ -161,6 +164,36 @@ variable.
 
     - query: {cmd: "OUTP?", expected_result: 1}
     - query: {cmd: "MEAS:VOLT:DC?", process_result: "<| 4.9 < $(result) < 5.1 |>"}
+
+.. _sec_scpi_block:
+
+Binary blocks
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Instruments send waveforms as binary blocks (IEEE 488.2). With ``type``,
+the ``query`` action reads such a block. Its result is the list of the
+values.
+
+.. code-block:: yaml
+    :caption: reading an oscilloscope trace into a data set
+
+    - query:
+        cmd: ":WAV:DATA?"
+        type: uint8
+        offset: -177
+        scale: 0.04
+        store_data: trace.ch1
+
+* ``type``: type of the samples: ``uint8``, ``int8``, ``uint16``,
+  ``int16`` or ``float32``. The bytes are little-endian. Add the ``_be``
+  suffix for big-endian samples, for example ``int16_be``.
+* ``scale`` and ``offset``: each value is ``(sample + offset) * scale``.
+  Defaults: 1 and 0.
+* ``type`` cannot be used with ``until``.
+* In the test log, a long list is shortened.
+
+See the :ref:`data<sec_data_test_item>` test item to record, check and
+plot the values.
 
 ``reset`` action
 ---------------------------

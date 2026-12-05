@@ -18,6 +18,7 @@ report_test.tx*
 _autosummary/
 test/venv
 test/tmp/*
+doc/examples/tmp/
 test/validation/tmp
 !test/tmp/.gitkeep
 package/appimage/appimage-build*

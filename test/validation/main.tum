@@ -6,6 +6,7 @@ config_file:
 
 main:
     name: Testium validation suite
+    version: "1.0"
     steps:
         - group:
             name: Test preparation

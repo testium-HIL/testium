@@ -107,7 +107,13 @@ international engineering English.
 - No em-dash asides ("text — aside — text"); use a second sentence or a
   colon.
 - Bold only for interface labels (buttons, keys), never for emphasis.
-- Release notes: one line per change, user point of view.
+- Release notes: one short full sentence per change, user point of view.
+  No telegraphic style, no list of actions, options or function names:
+  they are in the manual.
+
+```
+- The new data item records numbers in a data set and in a CSV file.
+```
 
 ## Development
 
@@ -274,7 +280,7 @@ the validation suite end-to-end. Targets: `debian:trixie`, `ubuntu:24.04`
 
 ## Release procedure
 
-1. Update `release_note.txt` (one short user-facing bullet per change).
+1. Update `release_note.txt` (one short sentence per change, see Documentation).
 2. Bump the version in `src/VERSION`.
 3. Refresh the pinned dependency set used by the source venvs and every
    binary build:

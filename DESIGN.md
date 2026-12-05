@@ -88,7 +88,8 @@ All dialog items (`dialog_image`, `dialog_question`, `dialog_references`, `dialo
 ### Report threading
 `src/testium/interpreter/test_report/test_report.py` — SQLite report with thread-safe writes:
 - `sqlite3.connect(..., check_same_thread=False)`
-- `self._lock = threading.Lock()` guards the SQLite `INSERT` only.
+- `self._lock = threading.Lock()` guards the SQLite `INSERT` and its `commit` only.
+- Each row is committed at once. A file report runs in WAL mode with `synchronous=NORMAL`: a commit per row costs 19 ms with the default journal on the development disk (btrfs), 0.04 ms in WAL. `close()` switches back to `journal_mode=DELETE`, so the finished file is standalone. `_merge_wal()` does the same on the report left by an interrupted run before it is renamed, and fails if another process still holds it.
 - Per-item log capture (`stdio_redir.read()`) is naturally race-free thanks to per-thread buffers (see `StdoutProxy`).
 
 ### Thread-aware stdout (`StdoutProxy`)
@@ -105,6 +106,9 @@ This replaced the previous fragile scheme (parent reserved a port via `bind(0)`+
 - The server no longer sets `SO_REUSEADDR` (a fresh ephemeral port needs no TIME_WAIT override; on Windows it would enable port hijacking).
 - `JsonRpcBase.wait_ready()` always settles (event set on success **and** failure) and returns the actual connection outcome — a connect failure no longer hangs a `wait_ready()` caller.
 - Non-sentinel subprocess stdout/stderr is still forwarded to the parent log (early-startup errors stay visible).
+
+### JSON-RPC link and large messages
+`runtime/jrpc.py`: the socket has a 0.1 s timeout for the receive loop. `_send` sends by pieces and retries on that timeout: `sendall` raised it in the middle of a message of a few megabytes, the error was lost in the handler thread and the caller waited for its one-hour timeout. `_recv_loop` reads 64 kB at a time and joins the pieces only when a line end arrives. Found with `doc/examples/example_data_big.tum` (a `py_func` returning 100 000 values).
 
 ### Subprocess API contract (py_func / lua_func)
 
@@ -157,6 +161,8 @@ application name.
 | `src/testium/interpreter/test_items/test_item_container.py` | Base class for container items |
 | `src/testium/interpreter/test_items/test_item_parallel.py` | `parallel` and `parallel_branch` items |
 | `src/testium/interpreter/test_items/test_item_scpi.py` | `scpi` item |
+| `src/testium/interpreter/test_items/test_item_data.py` | `data` item |
+| `src/testium/interpreter/utils/dataset.py` | Data sets, `store_data`, `tm.add_data` |
 | `src/testium/interpreter/utils/globdict.py` | Global variable dict |
 | `src/testium/interpreter/utils/termlog.py` | Terminal color output |
 | `src/testium/runtime/stdout_redirect.py` | `StdioRedirect` singleton (`stdio_redir`) |
@@ -243,7 +249,24 @@ Unlike `unittest` (which runs in-process), pytest runs in a **subprocess on the 
 - `query` with `until` repeats the query every `period` until the typed answer equals `until`. Stop is honoured between two queries; one read blocks at most for its timeout.
 - `pyvisa` is imported at the first `open`. PyInstaller: `pyvisa`, `pyvisa_py` and `usb` are named in `hiddenimports` (backend loaded by name).
 - Validation: `test/validation/items/scpi/` runs against `scpi_fake_server.py` (stdlib TCP server) through a `TCPIP::...::SOCKET` address, so `pyvisa-py` is exercised without hardware.
-- Not covered: binary blocks, automatic error check after each action.
+- `query` with `type` reads an IEEE 488.2 block with `query_binary_values` (PyVISA reads by the announced length, so a line feed inside the data is harmless; covered by the fake server). `scale` and `offset` are applied in the item. A long list is shortened in the log (`_short`).
+- USB resources are read by chunks of 500 bytes (`_USB_CHUNK`): one USB packet per USB-TMC transfer. The Rigol MSO2202A times out on any larger read request with `pyvisa-py` (measured: 500 passes, 501 fails).
+- Not covered: automatic error check after each action.
+
+### `data` item and data sets
+`src/testium/interpreter/utils/dataset.py` holds the data sets: `DataSet` is one x axis (`x`, reserved name) and named columns of floats, in the main process, so it works in batch. The module keeps its own registry (`_datasets`), outside the global dict: nothing is published on an add. `test_set.py` calls `dataset.close_all()` at the end of the run.
+
+- `src/testium/interpreter/test_items/test_item_data.py`: `data` item, actions `open`, `add`, `stats`. `add` has an unstructured body (keys are columns, common attribute names removed).
+- x of an added row: the `x` key, else `x_start + i * x_step`, else elapsed seconds (a number added), else the row index (a list added). The first add fixes the mode and the columns.
+- File: each add writes its rows, then `flush` and `fsync`. The CSV is complete after a crash (checked with `kill -9` during a run). Cost measured on the development PC: about 5 ms per add with a file, 0.5 ms without.
+- Values must be finite: NaN and infinities are refused at the add (they break the statistics, the `<| |>` expressions and the JSON link to Lua and Tcl).
+- `doc/examples/example_data_big.tum` measures the paths with a large set (`-d data_big_n=1000000`).
+- Read access: `globdict.resolve_gd` calls a fallback (`set_fallback`, same wiring idea as `set_resolver`) for a name that is not in the global dict. `dataset._lookup` serves `<set>` and `<set>.<column>`. `resolve_gd` is the common point of `$( )` and of `tm.gd()` from the subprocesses, so both read a data set. A global of the same name wins.
+- `store_data` (`COMMON_PARAMS`): applied in `run_test_end` right after `store_result`, with the same value. `dataset.store()` splits `<set>.<column>` at the last dot.
+- `tm.add_data(name, values)`: `api/testium.py`, listed in `SUPPORTED_API` (Python wrapper generated), in the `SUPPORTED_API` list of `lua_func/tm.lua`, and written by hand in `tcl_func/tm.tcl`.
+- `tm.console_write`, `console_writeln`, `console_read`, `console_read_until`: same three places. They run in the main process, in the thread that serves the API of the function item, on the `Console` object found by `tm.console(name)`. No lock: the item waiting for its function does not use the console. `console_read_until` gets no stop callback and ends at its timeout.
+- `SerialConsole.read_thread` reads the waiting bytes in one block. One stored item per byte cost about 160 bytes of memory per received byte.
+- Plot link: `plot` `open` takes `data`, the names of the data sets it draws (`RuntimePlot.datasets`). `test_item_runtime_plot.py` registers `_on_data` with `dataset.add_listener()`: on `append` and `reset` it forwards to every open plot naming the set (`data_append` / `data_reset` messages to the window process). A plot opened after the set first receives its content. The data set does not know the plots. A time series is sent as epoch seconds and drawn on the date axis; a curve switches the axis to a scalar formatter.
 
 ### Graceful item load
 A self-loading item whose `load()` fails (a `unittest` test file importing a missing module, `pytest` not installed on the host, …) must not abort the **whole** test load. `TestSet._load_item()` wraps the `load()` call: on any exception it emits `tm.print_warn(...)` and stores the reason in `item._load_error` instead of propagating. The `@test_run` wrapper (`test_item.py`) turns a non-None `_load_error` into a clean run-time `FAILURE` (the message is printed once by `write_footer`), so the rest of the campaign still loads and runs. Scoped to the self-loading, module-loading items (`unittest`, `pytest`); structural action loading (`console`/`plot`/`json_rpc`) stays fail-fast at load.

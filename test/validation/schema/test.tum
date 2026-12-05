@@ -4,6 +4,7 @@ config_file:
 
 main:
   name: Main file
+  version: 1.2
   steps:
     - group:
         name: Test
@@ -76,8 +77,28 @@ main:
             - write: {cmd: "OUTP ON"}
             - query: "READ?"
             - query: {cmd: ":TRIG:STAT?", until: STOP, period: 0.5, timeout: 10}
+            - query: {cmd: ":WAV:DATA?", type: uint8, scale: 0.04, offset: -177}
             - errors:
             - close:
+        - plot:
+            name: Linked plot
+            plot_name: linked
+            steps:
+            - open: {data: [supply, trace]}
+            - open: {data: supply, log_path: tmp}
+        - data:
+            name: Data set
+            data_name: supply
+            steps:
+            - open:
+            - open: {file: supply.csv, x_start: 0, x_step: 0.5}
+            - add: {vout: 5.0, iout: [1, 2]}
+            - stats:
+            - stats: {column: vout, compute: max}
+            - stats: {column: vout, compute: [min, max]}
+        - sleep:
+            timeout: 1
+            store_data: supply.vout
 
 report:
     enabled: true

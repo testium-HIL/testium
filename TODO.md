@@ -1,24 +1,14 @@
 # TODO
 
-Found while building the validation suite (2026-11-18).
+- json_rpc item: no support for messages sent without a request
+  (2026-12-03). `JrpcAdapter.receive` drops a frame with `method` and no
+  `result`/`error`. Covered for now by a script: `tm.console_read` and
+  `tm.add_data`, see `doc/examples/example_console_stream.tum`. To take up
+  again if a dedicated action is needed.
 
-- The report sqlite is committed only in `open()` (schema + initial header)
-  and `close()` (final header + all rows): every `addTest` INSERT runs in one
-  long open transaction. After a crash (kill, power loss) the whole run is
-  rolled back — a long campaign that dies in its last hours leaves an empty
-  `tests` table — and an external process cannot read the file mid-run (the
-  open write transaction blocks readers in rollback journal mode; the
-  suite's cross-item checks had to parse the per-item JUnit instead).
-  In-process consumers are unaffected (GUI and the built-in exporters use
-  the live connection), and `_db_snapshot` (the `plugin`/`command`
-  out-of-process exporters) already commits the open transaction mid-run —
-  "nothing relies on rollback" — so the transaction has no semantic role.
-  Wanted: commit after each `addTest` INSERT (inside the existing
-  `self._lock`); the `close()` final header remains the completion marker
-  (crashed run = rows present, final header absent). Priority: below the
-  console points — hardening, not a bug blocking the campaign. Open
-  question: enable WAL for file-backed reports so external readers are
-  never blocked (cost: `-wal`/`-shm` sidecars, and a mid-run copy of the
-  `.sqlite` alone is incomplete) or keep the default journal (the file is
-  always a valid standalone DB; readers may rarely hit "database is locked"
-  and should set a busy timeout).
+- json_rpc item, version 2.0: in `JrpcAdapter.receive`,
+  `success = not obj.get("error", None) is None` is true when `error` is
+  present. Looks inverted. To confirm with a validation case (2026-12-04).
+
+- Script console calls: a stop request does not interrupt
+  `tm.console_read_until`, which ends at its timeout (2026-12-04).

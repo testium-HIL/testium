@@ -139,6 +139,7 @@ class Sandbox:
         self._own = {}
         self._lock = threading.Lock()
         self._thread = None
+        self._running = False
         self._engine = None
 
     # ----- status queue -----
@@ -162,7 +163,7 @@ class Sandbox:
             raise ETUMRuntimeError(f"Unknown sandbox language '{lang}'.")
 
     def _busy(self):
-        return self._thread is not None and self._thread.is_alive()
+        return self._running
 
     def _check_available(self):
         if self._run_active() and not self._test_set.isPaused():
@@ -225,6 +226,7 @@ class Sandbox:
             self._thread = threading.Thread(
                 target=self._work, args=(engine, code, session is not None),
                 daemon=True)
+            self._running = True
             self._thread.start()
 
     def _work(self, engine, code, attached):
@@ -247,6 +249,9 @@ class Sandbox:
             if attached:
                 engine.set_request_handler(previous)
             self._engine = None
+            # Cleared before the event: the thread is still alive when the
+            # client receives it and starts the next script.
+            self._running = False
         self._emit("finished", result=result, error=error)
 
     def stop(self):

@@ -37,6 +37,8 @@ ITEM_CONFIG = {
     "JSON-RPC action":      {"icon": "json.png"},
     "SCPI":                 {"icon": "scpi.png",           "unfoldable": False},
     "SCPI action":          {"icon": "scpi.png"},
+    "Data":                 {"icon": "data.png",           "unfoldable": False},
+    "Data action":          {"icon": "data.png"},
     "Parallel":             {"icon": "parallel.png",        "expanded": True},
     "Parallel branch":      {"icon": "parallel_branch.png", "expanded": True},
 }

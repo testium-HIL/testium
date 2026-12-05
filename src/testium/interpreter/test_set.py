@@ -10,6 +10,7 @@ from interpreter.utils.py_func_exec import PyFuncExecEngine
 from interpreter.utils.api_srv import api_request
 from interpreter.utils import bins
 from interpreter.utils import step_ctrl
+from interpreter.utils import dataset
 from interpreter.utils.step_ctrl import StepController
 from runtime.tum_except import ETUMRuntimeError
 from interpreter.utils.constants import TestItemType as cst_type
@@ -152,6 +153,12 @@ class TestSet:
             cst.DB_TESTRUN_DATE: tm.gd("testrun_date"),
             cst.DB_TESTRUN_TIME: tm.gd("testrun_time"),
         }
+        main_version = self._testdict["main"].get("version")
+        if main_version is None:
+            tm.delgd(cst.DB_MAIN_VERSION)
+        else:
+            tm.setgd(cst.DB_MAIN_VERSION, main_version)
+            report_header[cst.DB_MAIN_VERSION] = tm.gd(cst.DB_MAIN_VERSION)
         if self.report_type != "":
             rep = TestReport.export_to_dict(
                 self.report_type, "", self.report_path, self.report_pattern, []
@@ -203,6 +210,7 @@ class TestSet:
             tm.cleanup_instances("console")
             tm.cleanup_instances("plot")
             tm.cleanup_instances("scpi")
+            dataset.close_all()
 
         if a_test_is_skipped or a_test_is_disabled:
             tm.print_warn("A test has been skipped or disabled in this test run.")

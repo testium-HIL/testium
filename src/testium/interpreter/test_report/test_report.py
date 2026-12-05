@@ -80,9 +80,8 @@ def _db_snapshot(con):
     fd, tmp = tempfile.mkstemp(prefix="testium_report_", suffix=".sqlite",
                                dir=tmp_dir)
     os.close(fd)
-    # Mid-run the connection holds an open write transaction (addTest INSERTs
-    # are committed at close); backup() from the same connection then retries
-    # on SQLITE_BUSY forever. Commit first — nothing relies on rollback.
+    # backup() from a connection holding an open write transaction retries
+    # on SQLITE_BUSY forever. Commit first: nothing relies on rollback.
     try:
         con.commit()
     except sqlite3.Error:
@@ -93,6 +92,25 @@ def _db_snapshot(con):
     finally:
         dst.close()
     return tmp
+
+
+def _merge_wal(path):
+    """Merge the -wal file left by an interrupted run into its report.
+
+    Otherwise the next report created under the same name would read it.
+    """
+    if not (os.path.isfile(path) and os.path.isfile(path + "-wal")):
+        return
+    try:
+        con = sqlite3.connect(path, timeout=5)
+        try:
+            con.execute("PRAGMA journal_mode=DELETE")
+        finally:
+            con.close()
+    except sqlite3.Error as e:
+        raise ETUMRuntimeError(
+            f'Report file "{path}" cannot be taken over ({e}): '
+            'is another test run still writing it?')
 
 
 def _run_on_host(argv, cwd=None):
@@ -433,6 +451,7 @@ class TestReport:
             rep_path = ':memory:'
         else:
             rep_path = expanse(rep_path)
+            _merge_wal(rep_path)
             prepare_file_to_save(rep_path)
             rep_dir = os.path.dirname(rep_path)
             if not os.path.exists(rep_dir):
@@ -440,6 +459,11 @@ class TestReport:
                     f'Report directory does not exist: "{rep_dir}" '
                     f'(report file: "{rep_path}")')
         self._con = sqlite3.connect(rep_path, check_same_thread=False)
+        if self.has_sqlite:
+            # Rows are committed one by one: without WAL each commit costs
+            # several disk synchronisations.
+            self._con.execute("PRAGMA journal_mode=WAL")
+            self._con.execute("PRAGMA synchronous=NORMAL")
         self.createHeader(header)
         self.createTestTable()
         self._con.commit()
@@ -450,7 +474,7 @@ class TestReport:
             try:
                 for k, v in header.items():
                     self._con.execute(
-                        "INSERT INTO header VALUES('{}', '{}')".format(k, v))
+                        "INSERT INTO header VALUES(?, ?)", (k, str(v)))
                 self._con.commit()
 
                 # stop stdout interception thread
@@ -464,6 +488,12 @@ class TestReport:
                       'export); traceback follows.')
                 print(traceback.format_exc())
         finally:
+            if self.has_sqlite:
+                # Back to a single file, without -wal and -shm.
+                try:
+                    self._con.execute("PRAGMA journal_mode=DELETE")
+                except sqlite3.Error:
+                    pass
             self._con.close()
 
     @tr_procedure
@@ -473,7 +503,7 @@ class TestReport:
                                                               TEST_REPORT_FILE_REV))
         for k, v in header.items():
             self._con.execute(
-                "INSERT INTO header VALUES('{}', '{}')".format(k, v))
+                "INSERT INTO header VALUES(?, ?)", (k, str(v)))
 
     @tr_procedure
     def createTestTable(self):
@@ -553,6 +583,9 @@ class TestReport:
 
         with self._lock:
             self._con.execute(req, param)
+            # Committed per row: the rows survive a crash and an external
+            # process can read the file during the run.
+            self._con.commit()
 
     def incLevel(self):
         self._level = self._level + 1

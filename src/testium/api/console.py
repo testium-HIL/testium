@@ -682,9 +682,15 @@ class SerialConsole(Console):
         while not self.stop.is_set():
             c = self.port.read(1)
             if c:
-                # Stamp the byte with its reception time: the display path
-                # stamps each log line with the time its first character hit
-                # the port, not the time read_until drains it.
+                # The bytes already waiting are read with the first one:
+                # one stored item per byte costs too much memory and time
+                # on a fast stream.
+                waiting = self.port.in_waiting
+                if waiting:
+                    c += self.port.read(waiting)
+                # Stamp the bytes with their reception time: the display
+                # path stamps each log line with the time its first
+                # character hit the port, not the time read_until drains it.
                 self.rx_queue.put(time.time(), c)
 
     def close(self):

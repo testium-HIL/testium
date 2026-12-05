@@ -10,6 +10,11 @@
     name : Various syntax robustness
     steps:
         - !include syntax_robustness/test.tum
+- check:
+    name: main version variable
+    key: $(test)_PASS
+    values:
+        - <| "$(main_version)" == "1.0" |>
 - group:
     name: Helper lib functions
     steps:

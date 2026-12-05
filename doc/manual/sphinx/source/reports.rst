@@ -173,6 +173,17 @@ the database only lives in memory and disappears once the other exports
 have run. Declaring several ``sqlite`` entries is pointless: only the
 last ``path`` is used.
 
+During the run, each executed item is written to the file at once:
+
+* The rows already written remain if the test run is interrupted. The
+  ``test_result`` row of the header is then missing.
+* Another program can read the file during the run.
+* Two files named ``<file>-wal`` and ``<file>-shm`` exist beside the
+  report during the run. A copy made during the run must include them.
+  They are removed at the end of the run.
+* After an interrupted run, the next run merges them into the report it
+  renames.
+
 The ``html`` and ``json`` exports can embed the captured stdout of each
 test item; this requires ``log_stored: True`` in the ``report`` block (see
 :ref:`sec_reports_declaring`).
@@ -330,8 +341,9 @@ plugins receive a temporary copy. It holds two tables.
 
 ``header``: one ``(key TEXT, value TEXT)`` row per run property:
 ``report_version``, ``test_file``, ``test_name``, ``test_result``,
-``test_revision``, ``testium_version``, ``testrun_date``,
-``testrun_time``, ``test_duration``.
+``test_revision``, ``main_version``, ``testium_version``,
+``testrun_date``, ``testrun_time``, ``test_duration``.
+``main_version`` is present when ``main`` has a ``version``.
 
 ``tests``: one row per executed test item, 12 columns:
 

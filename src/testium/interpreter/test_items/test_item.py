@@ -12,6 +12,8 @@ from interpreter.utils.constants import TestItemType as cst_type
 from interpreter.utils.eval import (post_evaluate, to_bool_strict,
                                     unwrap_expression)
 from interpreter.utils.step_ctrl import JumpRequested
+import interpreter.utils.dataset as dataset
+from interpreter.utils.shorten import short
 from runtime.tum_except import ETUMSyntaxError, ETUMRuntimeError, \
     item_load_context, wrap_lines
 
@@ -37,6 +39,8 @@ COMMON_PARAMS = ParamSet(
     Param("process_result",  doc="<| |> expression containing $(result), applied "
                                  "to the test result."),
     Param("store_result",    doc="Global-dict key in which to store the test result."),
+    Param("store_data",      doc="'<data set>.<column>' to which the test result "
+                                 "is added. The data set must be open."),
     Param("expected_result", doc="Expected outcome, compared literally; a <| |> "
                                  "expression is evaluated first."),
     Param("no_fail",         doc="Boolean or <| |> expression; if true, never "
@@ -208,6 +212,7 @@ class TestItem:
         self._execute_on_stop_raw = False
         self._post_eval = None
         self._store_result = None
+        self._store_data = None
         self._expected_result = None
         self._no_fail = None
         self._is_stopped = False
@@ -276,6 +281,9 @@ class TestItem:
 
                 if "store_result" in dict_item:
                     self._store_result = dict_item["store_result"]
+
+                if "store_data" in dict_item:
+                    self._store_data = dict_item["store_data"]
 
                 if "expected_result" in dict_item:
                     self._expected_result = dict_item["expected_result"]
@@ -450,6 +458,7 @@ class TestItem:
         # Store result in a global variable if requested (before no_fail so
         # the real outcome is captured when result.value is None)
         self.store_result()
+        self.store_data()
         # Case of the no_fail true parameter
         self.process_no_fail()
 
@@ -491,8 +500,8 @@ class TestItem:
             inner = unwrap_expression(self._post_eval, "'process_result'")
             pe = self._prms.expanse(inner)
             self.result.value = self.post_evaluate(pe)
-            print(f"   was: {r}")
-            print(f"   is:  {str(self.result.value)}")
+            print(f"   was: {short(r)}")
+            print(f"   is:  {short(self.result.value)}")
             if isinstance(self.result.value, bool):
                 self.result.set(
                     TestValue.SUCCESS if self.result.value
@@ -500,10 +509,11 @@ class TestItem:
                     f"process_result is {self.result.value}")
         except Exception as e:
             print("   Result processing failed!")
-            print(e)
+            print(short(e))
             self.result.set(
                 TestValue.FAILURE,
-                f'Result processing failed: {e} (expression: "{pe}")')
+                f'Result processing failed: {short(e)} '
+                f'(expression: "{short(pe)}")')
 
     def store_result(self):
         if self._store_result is None:
@@ -514,7 +524,22 @@ class TestItem:
         else:
             value = self.result.value
         tm.setgd(var_name, value)
-        print(f"Stored result in '$({var_name})': {value}")
+        print(f"Stored result in '$({var_name})': {short(value)}")
+
+    def store_data(self):
+        if self._store_data is None:
+            return
+        target = self._prms.expanse(self._store_data)
+        if self.result.value is None:
+            if self.result.test_result == TestValue.SUCCESS:
+                self.result.set(
+                    TestValue.FAILURE,
+                    f"store_data: the item has no value to add to '{target}'.")
+            return
+        try:
+            dataset.store(target, self.result.value)
+        except ETUMRuntimeError as e:
+            self.result.set(TestValue.FAILURE, f"store_data: {e._message}")
 
     def process_report(self, report_eval):
         tm.print_debug(f"Export reported values:")
@@ -523,7 +548,7 @@ class TestItem:
             self.result.reported = rep_eval
             if tm.debug_enabled():
                 for k, v in rep_eval.items():
-                    tm.print_debug(f"   {k}: {v}")
+                    tm.print_debug(f"   {k}: {short(v)}")
         else:
             tm.print_debug("   Failed: the reported value must be a dictionnary.")
 
@@ -538,10 +563,10 @@ class TestItem:
 
         if not (res is None and eres is not None):
             print("Compare the result to expected:")
-            print("   Result   = " + str(res))
-            msg = "   Expected = " + str(self._expected_result)
+            print("   Result   = " + short(res))
+            msg = "   Expected = " + short(self._expected_result)
             if self._expected_result != eres:
-                msg = msg + " -> " + str(eres)
+                msg = msg + " -> " + short(eres)
             print(msg)
             self.result.reported = {"expected": eres}
 
@@ -550,17 +575,18 @@ class TestItem:
             else:
                 self.result.set(
                     TestValue.FAILURE,
-                    f'Expected result not met: expected "{eres}", got "{res}".')
+                    f'Expected result not met: expected "{short(eres)}", '
+                    f'got "{short(res)}".')
         else:
             # No returned value: compare against the PASS/FAIL status.
             if str(eres).lower() != str(self.result.test_result).lower():
                 self.result.set(
                     TestValue.FAILURE,
-                    "Expected result not met : {}.".format(eres)
+                    "Expected result not met : {}.".format(short(eres))
                 )
             else:
                 self.result.set(
-                    TestValue.SUCCESS, "Expected result met: {}.".format(eres)
+                    TestValue.SUCCESS, "Expected result met: {}.".format(short(eres))
                 )
 
     def process_no_fail(self):
